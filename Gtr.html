@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة التربية الفنية التفاعلية | الصف الأول الابتدائي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #fff9fb 0%, #fefce8 35%, #f0f9ff 70%, #faf5ff 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(3deg); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.3s ease-out forwards;
+        }
+
+        .art-card {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .art-card:hover {
+            transform: translateY(-6px) scale(1.01);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fdf2f8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f472b6;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ec4899;
+        }
+
+        canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- الشريط العلوي (الهيدر الفاتح المبهج) -->
+    <header class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-40 border-b-4 border-pink-200">
+        <div class="max-w-7xl mx-auto px-4 pt-3 pb-2">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-200 via-amber-100 to-sky-200 border-2 border-pink-300 flex items-center justify-center text-2xl shadow-sm animate-float">
+                        🎨
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-black text-pink-600 leading-tight">
+                            مرسم المبدعة الصغيرة 🌈
+                        </h1>
+                        <p class="text-xs text-slate-500 font-bold">التربية الفنية • الصف الأول الابتدائي (١٤٤٨هـ)</p>
+                    </div>
+                </div>
+
+                <!-- شريط الإنجاز والنجوم -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="openReportModal()" class="px-3 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border-2 border-emerald-300 font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition">
+                        <span>📤</span>
+                        <span>إرسال التقدم للمعلمة</span>
+                    </button>
+
+                    <button onclick="openSafetyModal()" class="px-3 py-2 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-700 border-2 border-rose-200 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition">
+                        <span>🛡️</span>
+                        <span class="hidden sm:inline">السلامة</span>
+                    </button>
+
+                    <div class="bg-amber-100 border-2 border-amber-300 px-4 py-1.5 rounded-2xl flex items-center gap-2 shadow-sm">
+                        <span class="text-xl animate-bounce">⭐</span>
+                        <div>
+                            <span class="text-[11px] text-amber-800 font-extrabold block leading-none">نقاطي</span>
+                            <span id="stars-count" class="text-base font-black text-amber-900">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شريط التبويبات الرئيسية المبهج -->
+            <nav id="main-nav-tabs" class="flex items-center gap-2 overflow-x-auto pb-1.5 pt-1 border-t border-pink-100">
+                <!-- يتم تعبئة التبويبات ديناميكياً -->
+            </nav>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي المتغير -->
+    <main id="app-container" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+        <!-- يتم حقن المحتوى هنا عبر الجافاسكربت -->
+    </main>
+
+    <!-- نافذة بطاقة التقرير وإرساله للمعلمة (Modal) -->
+    <div id="report-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-4 border-emerald-400 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b pb-4 mb-4">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl">📜</span>
+                    <div>
+                        <h2 class="text-xl font-black text-emerald-700">شهادة وتقرير إنجاز الطالبة</h2>
+                        <p class="text-xs text-slate-500 font-bold">جاهزة للإرسال إلى أ. فاطمة الشهراني</p>
+                    </div>
+                </div>
+                <button onclick="closeReportModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold text-lg flex items-center justify-center">✕</button>
+            </div>
+
+            <div id="report-preview-box" class="bg-gradient-to-br from-amber-50 via-pink-50 to-emerald-50 p-5 rounded-2xl border-2 border-emerald-200 text-sm font-bold text-slate-700 space-y-2 mb-5 leading-relaxed">
+                <!-- يتم توليد نص التقرير هنا -->
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+                <button onclick="sendReportWhatsApp()" class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg flex items-center justify-center gap-2 transition transform hover:scale-[1.02]">
+                    <span>📱</span> إرسال عبر واتساب للمعلمة
+                </button>
+                <button onclick="copyReportText()" class="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow-lg flex items-center justify-center gap-2 transition transform hover:scale-[1.02]">
+                    <span>📋</span> نسخ التقرير لإرساله
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعليمات السلامة (Modal) -->
+    <div id="safety-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-4 border-rose-400 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b pb-4 mb-4">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl">🦺</span>
+                    <h2 class="text-2xl font-black text-rose-600">تعليمات السلامة للفنان الصغير</h2>
+                </div>
+                <button onclick="closeSafetyModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold text-xl flex items-center justify-center">✕</button>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4 text-sm font-semibold text-slate-700">
+                <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 flex items-start gap-3">
+                    <span class="text-2xl">🥼</span>
+                    <p>أرتدي المعطف الواقي لحماية ملابسي من الألوان وسوائل التنظيف.</p>
+                </div>
+                <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200 flex items-start gap-3">
+                    <span class="text-2xl">✂️</span>
+                    <p>أحذر عند استخدام الأدوات الحادة مثل المقص وأدوات الحفر على الطين.</p>
+                </div>
+                <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200 flex items-start gap-3">
+                    <span class="text-2xl">🧼</span>
+                    <p>أقوم بغسل يدي بالماء والصابون جيداً بعد كل نشاط فني.</p>
+                </div>
+                <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 flex items-start gap-3">
+                    <span class="text-2xl">🧹</span>
+                    <p>أحافظ على نظافة وترتيب مكاني، وأغطي أقلام الألوان كي لا تجف.</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-2xl border border-purple-200 flex items-start gap-3 sm:col-span-2">
+                    <span class="text-2xl">👨‍👩‍👧</span>
+                    <p>أستمع لتوجيهات معلمي/معلمتي في الفصل، وأنفذ أعمالي في المنزل بإشراف والديّ.</p>
+                </div>
+            </div>
+            <div class="mt-6 text-center">
+                <button onclick="closeSafetyModal()" class="px-8 py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black shadow-lg transition">فهمت يا بطل! 👍</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- صندوق رسائل التغذية الراجعة -->
+    <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div id="toast-content" class="px-6 py-3 rounded-2xl shadow-2xl font-bold text-white flex items-center gap-3 text-base animate-pop"></div>
+    </div>
+
+    <!-- الفوتر -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs sm:text-sm text-slate-500 font-semibold mt-12">
+        <p>منصة تعليمية تفاعلية مستندة إلى مقرر التربية الفنية - الصف الأول الابتدائي (طبعة ١٤٤٨ - ٢٠٢٦) 🇸🇦</p>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 0. تهيئة الحفظ السحابي وسجل المعلمة
+        // ==========================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'art-platform-g1';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isCloudReady = false;
+
+        async function initCloudStorage() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+                isCloudReady = true;
+
+                // 1. الاستماع لتقدم الطالبة الشخصي
+                const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'progress', 'main');
+                onSnapshot(userDocRef, (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (typeof data.stars === 'number') state.stars = data.stars;
+                        if (Array.isArray(data.completedItems)) state.completedItems = data.completedItems;
+                        if (data.profile) {
+                            state.profile = {
+                                school: data.profile.school || DEFAULT_SCHOOL,
+                                teacher: data.profile.teacher || DEFAULT_TEACHER,
+                                student: data.profile.student || ''
+                            };
+                        }
+                        if (typeof render === 'function') render();
+                    } else {
+                        syncToCloud();
+                    }
+                }, (err) => console.error(err));
+
+                // 2. الاستماع لسجل جميع الطالبات للمعلمة (Public Roster)
+                const rosterCol = collection(db, 'artifacts', appId, 'public', 'data', 'students_roster');
+                onSnapshot(rosterCol, (snapshot) => {
+                    const list = [];
+                    snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                    list.sort((a, b) => (b.stars || 0) - (a.stars || 0));
+                    state.allStudentsRoster = list;
+                    if (state.currentView === 'teacher_dashboard' && typeof render === 'function') {
+                        render();
+                    }
+                }, (err) => console.error(err));
+
+            } catch (e) {
+                console.error('Storage init failed:', e);
+            }
+        }
+
+        async function syncToCloud() {
+            if (!isCloudReady || !db || !currentUser) return;
+            try {
+                // حفظ في ملف الطالبة الخاص
+                const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'progress', 'main');
+                await setDoc(userDocRef, {
+                    stars: state.stars,
+                    completedItems: state.completedItems,
+                    profile: state.profile,
+                    updatedAt: Date.now()
+                }, { merge: true });
+
+                // تحديث سجل المعلمة العام إذا كتبت الطالبة اسمها
+                if (state.profile.student && state.profile.student.trim().length > 0) {
+                    const publicDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'students_roster', currentUser.uid);
+                    await setDoc(publicDocRef, {
+                        studentName: state.profile.student.trim(),
+                        school: state.profile.school || DEFAULT_SCHOOL,
+                        teacher: state.profile.teacher || DEFAULT_TEACHER,
+                        stars: state.stars,
+                        completedItems: state.completedItems,
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                }
+            } catch (e) {
+                console.error('Save to cloud failed:', e);
+            }
+        }
+
+        window.syncToCloud = syncToCloud;
+        window.initCloudStorage = initCloudStorage;
+    </script>
+
+    <script>
+        // ==========================================
+        // 1. قاعدة بيانات المنهج الدراسي الكاملة
+        // ==========================================
+        const curriculumData = [
+            {
+                id: 'unit1',
+                number: 'الوحدة الأولى',
+                title: 'مجال الرسم',
+                icon: '🖌️',
+                color: 'from-pink-200 to-rose-200',
+                btnColor: 'bg-rose-400 hover:bg-rose-500 text-white',
+                bgLight: 'bg-rose-50',
+                borderLight: 'border-rose-200',
+                textMain: 'text-rose-600',
+                description: 'نتعرف فيها على متعة الألوان، الألوان الأساسية والثانوية، وتاريخ الرسم عند الإنسان ومدرستنا الجميلة.',
+                lessons: [
+                    {
+                        id: 'u1_l1',
+                        title: 'الموضوع الأول: الألوان ممتعة',
+                        pages: 'ص ١٠ - ١٥',
+                        icon: '🖍️',
+                        objectives: [
+                            'أن يتعرف الطالب على أسماء الألوان المختلفة (أحمر، أصفر، أزرق، أخضر، برتقالي، بنفسجي...).',
+                            'أن يميز بين أنواع أدوات التلوين مثل أقلام الفلوماستر والألوان الشمعية والفرشاة.',
+                            'أن يحافظ على أدواته الفنية ويغطي أقلام الفلوماستر بعد الاستخدام كي لا تجف.'
+                        ],
+                        explanation: [
+                            {
+                                heading: 'أحب ألواني وأعرف أسماءها',
+                                text: 'الألوان تجعل عالمنا جميلاً ومبهجاً! نستخدم في الرسم أدوات متنوعة مثل: أقلام الفلوماستر ذات الألوان الزاهية، والألوان الشمعية الناعمة، والألوان السائلة التي نستخدم معها الفرشاة.',
+                                tip: 'تذكر دائماً: أغطي أقلام الفلوماستر باستمرار كي لا تجف، وأحافظ على الألوان الشمعية من الانكسار.'
+                            },
+                            {
+                                heading: 'طرق ممتعة للرسم بالألوان',
+                                text: 'يمكننا الرسم بطرق إبداعية مثل: الرسم بالفقاعات الملونة، أو تشكيل فراشة جميلة عن طريق وضع نقاط من الألوان وطي الورقة من المنتصف، أو الرسم بالنفخ بالقصبة (المصاص) بحذر دون استنشاق اللون.'
+                            }
+                        ],
+                        interactiveType: 'bubble_butterfly',
+                        interactiveTitle: 'ورشة الفراشة المتماثلة والرسم بالفقاعات 🦋',
+                        interactiveDesc: 'اضغط على الورقة لوضع نقاط لونية، ثم اضغط زر "طي الورقة" لتشاهد الفراشة المتماثلة!',
+                        quiz: [
+                            {
+                                q: 'لماذا يجب علينا تغطية أقلام الفلوماستر بعد الانتهاء من التلوين؟',
+                                options: ['كي لا تجف وتبقى صالحة للرسم', 'كي يتغير لونها إلى الأسود', 'كي تصبح ثقيلة الوزن'],
+                                correct: 0
+                            },
+                            {
+                                q: 'أي من الألوان التالية تتميز بأنها ناعمة ولكنها سريعة الانكسار؟',
+                                options: ['الألوان المائية', 'الألوان الشمعية', 'أقلام الرصاص'],
+                                correct: 1
+                            },
+                            {
+                                q: 'عند تشكيل فراشة بطي الورق، ماذا يحدث للألوان داخل الورقة؟',
+                                options: ['تختفي تماماً', 'تنتشر ويتساوى جناحا الفراشة', 'تتحول إلى طين'],
+                                correct: 1
+                            }
+                        ]
+                    },
+                    {
+                        id: 'u1_l2',
+                        title: 'الموضوع الثاني: مجموعة الألوان',
+                        pages: 'ص ١٦ - ٢١',
+                        icon: '🌈',
+                        objectives: [
+                            'أن يعدد الطالب الألوان الأساسية الثلاثة (الأحمر، الأصفر، الأزرق).',
+                            'أن يستنتج الألوان الثانوية الناتجة عن دمج لونين أساسيين (البرتقالي، الأخضر، البنفسجي).',
+                            'أن يفرق بين اللون الفاتح (بإضافة الأبيض) واللون الغامق (بإضافة الأسود).'
+                        ],
+                        explanation: [
+                            {
+                                heading: 'الألوان الأساسية والألوان الثانوية',
+                                text: 'الضوء يساعدنا في رؤية الألوان. وتنقسم الألوان إلى قسمين رئيسيين:\n١- الألوان الأساسية: (الأحمر، الأصفر، الأزرق) وسميت أساسية لأنها أساس جميع الألوان ولا نستطيع استخراجها من دمج ألوان أخرى.\n٢- الألوان الثانوية: (البرتقالي، الأخضر، البنفسجي) وتنتج من دمج لونين أساسيين معاً.',
+                                tip: 'الأحمر + الأصفر = برتقالي | الأصفر + الأزرق = أخضر | الأحمر + الأزرق = بنفسجي.'
+                            },
+                            {
+                                heading: 'الفاتح والغامق وألوان الطيف',
+                                text: 'عندما نضيف اللون الأبيض إلى أي لون نحصل على لون (فاتح)، وعندما نضيف اللون الأسود نحصل على لون (غامق). وتذكرنا مجموعة الألوان بألوان الطيف الجميلة التي نراها في السماء بعد هطول الأمطار!'
+                            }
+                        ],
+                        interactiveType: 'color_mixer',
+                        interactiveTitle: 'مختبر دمج الألوان التفاعلي 🧪',
+                        interactiveDesc: 'اختر لونين أساسيين من الأعلى وشاهد السحر كيف يتكون اللون الثانوي!',
+                        quiz: [
+                            {
+                                q: 'ما هي الألوان الأساسية الثلاثة؟',
+                                options: ['الأحمر والأصفر والأزرق', 'الأخضر والبرتقالي والبنفسجي', 'الأبيض والأسود والبني'],
+                                correct: 0
+                            },
+                            {
+                                q: 'ماذا ينتج عندما ندمج اللون الأحمر مع اللون الأصفر؟',
+                                options: ['الأخضر', 'البرتقالي', 'البنفسجي'],
+                                correct: 1
+                            },
+                            {
+                                q: 'كيف نحصل على لون (فاتح) من أي لون لدينا؟',
+                                options: ['بإضافة اللون الأسود', 'بإضافة اللون الأبيض', 'بإضافة الماء فقط'],
+                                correct: 1
+                            }
+                        ]
+                    },
+                    {
+                        id: 'u1_l3',
+                        title: 'الموضوع الثالث: الإنسان والرسم',
+                        pages: 'ص ٢٢ - ٢٧',
+                        icon: '🏛️',
+                        objectives: [
+                            'أن يدرك الطالب أن الإنسان عرف الرسم منذ القدم قبل اختراع الكتابة.',
+                            'أن يتعرف على أدوات الرسم قديماً (الأصابع، الأحجار، ألوان النباتات وجذوع الأشجار).',
+                            'أن يعتز بالتراث السعودي في تزيين البيوت الشعبية (مثل فن القط العسيري) والفنانين السعوديين.'
+                        ],
+                        explanation: [
+                            {
+                                heading: 'الإنسان والرسم قديماً',
+                                text: 'منذ قديم الزمان عرف الإنسان الرسم قبل الكتابة! كان يرسم على جدران الكهوف مستخدماً أصابعه والأحجار، ويستخرج الألوان الطبيعية من جذوع الأشجار والنباتات لأنه لم يكن يملك قلماً أو فرشاة.',
+                                tip: 'أجدادنا في المملكة العربية السعودية (مثل منطقة عسير) زينوا جدران بيوتهم وأبوابها بأشكال هندسية كالمربع والمثلث وبألوان زاهية وجميلة.'
+                            },
+                            {
+                                heading: 'فنانو وطني المبدعون',
+                                text: 'في ظل رؤية المملكة ٢٠٣٠، برز فنانون وفنانات تشكيليون سعوديون عالميون مثل (عبدالحليم رضوي، منيرة موصلي، سعد المسعري)، كما يشارك الأطفال الصغار في المسابقات الفنية ويرفعون اسم وطنهم.'
+                            }
+                        ],
+                        interactiveType: 'cave_canvas',
+                        interactiveTitle: 'مرسم الكهوف والبيوت التراثية 🏜️',
+                        interactiveDesc: 'ارسم بأسلوب أجدادنا أو على جدار الكهف باستخدام الألوان التراثية والأشكال الهندسية!',
+                        quiz: [
+                            {
+                                q: 'بماذا كان يرسم الإنسان البدائي على جدران الكهوف قديماً؟',
+                                options: ['بأقلام الفلوماستر', 'بأصابعه والأحجار وألوان النباتات', 'بالحاسوب'],
+                                correct: 1
+                            },
+                            {
+                                q: 'بماذا زين أجدادنا جدران البيوت التراثية في منطقة عسير؟',
+                                options: ['بأشكال هندسية كالمثلث والمربع وألوان جميلة', 'بالأوراق البلاستيكية', 'لم يزينوها أبداً'],
+                                correct: 0
+                            },
+                            {
+                                q: 'من أشهر الفنانين التشكيليين السعوديين الذين ورد ذكرهم في الدرس؟',
+                                options: ['عبدالحليم رضوي ومنيرة موصلي', 'ليوناردو دافنشي', 'بيكاسو'],
+                                correct: 0
+                            }
+                        ]
+                    },
+                    {
+                        id: 'u1_l4',
+                        title: 'الموضوع الرابع: مدرستي الجميلة',
+                        pages: 'ص ٢٨ - ٣١',
+                        icon: '🏫',
+                        objectives: [
+                            'أن يعبر الطالب بالرسم عن حبه لمدرسته وأصدقائه الجدد.',
+                            'أن يستلهم أفكاراً للرسم من القصص التي يرويها المعلم أو الوالدان.',
+                            'أن يلتزم بقواعد المحافظة على أدوات الرسم ونظافة الفصل.'
+                        ],
+                        explanation: [
+                            {
+                                heading: 'الرسم يعبر عن الجمال',
+                                text: 'الله سبحانه وتعالى خلقنا نحب الجمال. وفي مدرستنا الجميلة نتعلم كيف نرسم ونعبر عن مشاعرنا وأصدقائنا الجدد والهدايا والألعاب التي استقبلتنا بها المدرسة.',
+                                tip: 'الاستماع الجيد للقصص التي يرويها معلمي يساعدني على تخيل لوحات فنية رائعة.'
+                            },
+                            {
+                                heading: 'أنا فنان منظم',
+                                text: 'الفنان الحقيقي يحافظ على أدواته: يستخدم أقلام التلوين على الورق المخصص لها، ويغطيها دائماً بعد الانتهاء، ويعيدها مرتبة إلى مكانها.'
+                            }
+                        ],
+                        interactiveType: 'school_draw',
+                        interactiveTitle: 'لوحة مدرستي الجميلة 🎒',
+                        interactiveDesc: 'ارسم مدرستك أو حديقة الحيوان من خيالك باستخدام لوحة الرسم الحرة!',
+                        quiz: [
+                            {
+                                q: 'أين نستخدم أقلام التلوين؟',
+                                options: ['على الجدران والطاولات', 'على الورق والأعمال الفنية المناسبة', 'على الملابس'],
+                                correct: 1
+                            },
+                            {
+                                q: 'ماذا نفعل بالأقلام بعد الانتهاء من رسم مدرستنا؟',
+                                options: ['نتركها مفتوحة على الطاولة', 'نغطيها جيداً ونعيدها إلى مكانها', 'نرميها في السلة'],
+                                correct: 1
+                            }
+                        ]
+                    }
+                ],
+                unitExam: [
+                    {
+                        q: 'س١: ماذا ينتج عن مزج اللون الأزرق + اللون الأصفر؟',
+                        options: ['اللون الأخضر', 'اللون البرتقالي', 'اللون البنفسجي'],
+                        correct: 0
+                    },
+                    {
+                        q: 'س٢: ماذا ينتج عن مزج اللون الأحمر + اللون الأزرق؟',
+                        options: ['اللون الأخضر', 'اللون البنفسجي', 'اللون الأصفر'],
+                        correct: 1
+                    },
+                    {
+                        q: 'س٣: أي من الألوان الآتية يُعد من الألوان الأساسية؟',
+                        options: ['البرتقالي', 'الأزرق', 'الأخضر'],
+                        correct: 1
+                    },
+                    {
+                        q: 'س٤: أي من الألوان الآتية يُعد من الألوان الثانوية؟',
+                        options: ['الأحمر', 'الأصفر', 'البنفسجي'],
+                        correct: 2
+                    },
+                    {
+                        q: 'س٥: عرف الإنسان الرسم قديماً...',
+                        options: ['بعد اختراع الطباعة', 'قبل اختراع الكتابة', 'في العصر الحديث فقط'],
+                        correct: 1
+                    }
+                ]
+            },
+            {
+                id: 'unit2',
+                number: 'الوحدة الثانية',
+                title: 'مجال الزخرفة',
+                icon: '💠',
+                color: 'from-purple-200 to-indigo-200',
+                btnColor: 'bg-purple-400 hover:bg-purple-500 text-white',
+                bgLight: 'bg-purple-50',
+                borderLight: 'border-purple-200',
+                textMain: 'text-purple-600',
+                description: 'نتعلم كيف نزين ونزخرف الأشكال الهندسية الجميلة: المربع، المستطيل، الدائرة، والمثلث.',
+                lessons: [
+                    {
+                        id: 'u2_l1',
+                        title: 'الموضوع الأول: أزخرف بالمربع والمستطيل',
+                        pages: 'ص ٣٤ - ٣٩',
+                        icon: '🟦',
+                        objectives: [
+                            'أن يميز الطالب بين شكل المربع (أضلاعه الأربعة متساوية) وشكل المستطيل.',
+                            'أن يتعرف على أنواع الزخارف (نباتية، هندسية، كتابية) داخل المربع والمستطيل.',
+                            'أن يطبق خطوات العمل الفني: الرسم، القص بحذر، اللصق، ثم الزخرفة.'
+                        ],
+                        explanation: [
+                            {
+                                heading: 'المربع والمستطيل في حياتنا',
+                                text: 'نرى حولنا أشكالاً هندسية كثيرة مثل المكتبة والكتاب وعلب الهدايا. المربع له ٤ أضلاع متساوية في الطول، والمستطيل له ٤ أضلاع كل ضلعين متقابلين متساويان.',
+                                tip: 'عندما نزين الأشكال بالمربعات والمستطيلات ونضيف إليها نقوشاً نباتية أو هندسية أو كتابية فإننا نزخرفها ونزيدها جمالاً.'
+                            },
+                            {
+                                heading: 'خطوات تنفيذ العمل الزخرفي',
+                                text: '١- نرسم الشكل الهندسي (مربع أو مستطيل) بالمسطرة والقلم.\n٢- نقص الشكل الهندسي بالمقص بحذر.\n٣- نلصق الشكل الهندسي على اللوحة.\n٤- نزخرف الشكل بالألوان والخطوط الجميلة.'
+                            }
+                        ],
+                        interactiveType: 'decor_builder',
+                        interactiveTitle: 'مصمم الزخارف الهندسية (المربع والمستطيل) 📐',
+                        interactiveDesc: 'اختر إطاراً (مربع أو مستطيل) واملأه بالوحدات الزخرفية الملونة بضغطة زر!',
+                        quiz: [
+                            {
+                                q: 'كم عدد أضلاع المربع؟',
+                                options: ['٣ أضلاع', '٤ أضلاع متساوية', '٥ أضلاع'],
+                                correct: 1
+                            },
+                            {
+                                q: 'ما هي الخطوة الأولى عند تنفيذ عمل زخرفي بالورق الملون؟',
+                                options: ['لصق الشكل مباشرة', 'رسم الشكل الهندسي بالمسطرة والقلم', 'تنظيف الطاولة'],
+                                correct: 1
+                            },
+                            {
+                                q: 'بماذا يمكننا زخرفة علب الهدايا المربعة والمستطيلة؟',
+                                options: ['بالزخارف النباتية والهندسية والكتابية', 'بالتراب فقط', 'لا يمكن زخرفتها'],
+                                correct: 0
+                            }
+                        ]
+                    },
+                    {
+                        id: 'u2_l2',
+                        title: 'الموضوع الثاني: الزخرفة بالدائرة والمثلث',
+                        pages: 'ص ٤٠ - ٤٥',
+                        icon: '🔺',
+                        objectives: [
+                            'أن يربط الطالب بين الأشكال الهندسية (الدائرة والمثلث) ومظاهر الطبيعة والعمارة السعودية.',
+                            'أن يذكر خصائص المثلث (له ثلاثة أضلاع) والدائرة (لها محيط وليس لها أضلاع).',
+                            'أن يستخدم أدوات دائرية مساعدة لرسم الدائرة بدقة ويزخرف بها.'
+                        ],
+                        explanation: [
+                            {
+                                heading: 'الدائرة والمثلث في الطبيعة ووطننا',
+                                text: 'خلق الله لنا نعماً كثيرة؛ فالشمس والقمر شكلهما دائري جميل، والجبال القوية بعضها مثلث الشكل. وفي وطننا نرى النقوش المثلثة والدائرية في بيوت الدرعية التراثية وفي العمارة الحديثة كمسجد الملك عبدالله بالمركز المالي بالرياض.',
+                                tip: 'للمثلث ثلاثة أضلاع، أما الدائرة فلها محيط مستدير ويمكن رسمها بتتبع حواف الأشياء الدائرية كالأكواب والأغطية.'
+                            }
+                        ],
+                        interactiveType: 'circle_triangle_decor',
+                        interactiveTitle: 'زخرفة القلادة بالدائرة والمثلث 🔴🔺',
+                        interactiveDesc: 'رتب الدوائر والمثلثات الملونة لتصنع شريطاً زخرفياً شعبياً رائعاً!',
+                        quiz: [
+                            {
+                                q: 'كم عدد أضلاع المثلث؟',
+                                options: ['ضلعان', 'ثلاثة أضلاع', 'أربعة أضلاع'],
+                                correct: 1
+                            },
+                            {
+                                q: 'أي من النعم الآتية خلقها الله دائرية الشكل؟',
+                                options: ['الشمس والقمر', 'الجبال', 'الأشجار'],
+                                correct: 0
+                            },
+                            {
+                                q: 'كيف نرسم دائرة بسهولة في المنزل؟',
+                                options: ['باستخدام المسطرة المستقيمة', 'بتتبع حواف الأشياء الدائرية كالغطاء والكوب', 'بالمقص'],
+                                correct: 1
+                            }
+                        ]
+                    }
+                ],
+                unitExam: [
+                    {
+                        q: 'س١: الشكل الهندسي الذي له ثلاثة أضلاع هو:',
+                        options: ['المربع', 'المثلث', 'الدائرة'],
+                        correct: 1
+                    },
+                    {
+                        q: 'س٢: الشكل الهندسي المستدير الذي له محيط وليس له أضلاع هو:',
+                        options: ['المستطيل', 'المثلث', 'الدائرة'],
+                        correct: 2
+                    },
+                    {
+                        q: 'س٣: الترتيب الصحيح لخطوات قص وزخرفة الأشكال الهندسية هو:',
+                        options: ['نرسم ← نقص ← نلصق ← نزخرف', 'نلصق ← نقص ← نرسم', 'نزخرف ← نقص ← نلصق'],
+                        correct: 0
+                    },
+                    {
+                        q: 'س٤: أي أداة يجب أن نحذر عند استخدامها في دروس الزخرفة؟',
+                        options: ['الممحاة', 'المقص', 'المسطرة'],
+                        correct: 1
+                    }
+                ]
+            },
+            {
+                id: 'unit3',
+                number: 'الوحدة الثالثة',
+                title: 'مجال الطباعة',
+                icon: '🍁',
+                color: 'from-emerald-200 to-teal-200',
+                btnColor: 'bg-emerald-500 hover:bg-emerald-600 text-white',
+                bgLight: 'bg-emerald-50',
+                borderLight: 'border-emerald-200',
+                textMain: 'text-emerald-600',
+                description: 'نكتشف عالم الطباعة الممتع من خلال طباعة آثار أوراق الشجر من الطبيعة واستخدام الإسفنج والقوالب الملونة.',
+                lessons: [
+                    {
+                        id: 'u3_l1',
+                        title: 'الموضوع الأول: أطبع أشكالاً من الطبيعة',
+                        pages: 'ص ٤٨ - ٥١',
+                        icon: '🍃',
+                        objectives: [
+                            'أن يتعرف الطالب على مفهوم "طباعة الأثر".',
+                            'أن يكتشف كيف عرف الإنسان الطباعة قديماً من آثار أقدام الحيوانات ويديه.',
+                            'أن يطبق خطوات الطباعة بأوراق الأشجار الطبيعية.'
+                        ],
+                        explanation: [
+                            {
+                                heading: 'كيف اكتشف الإنسان الطباعة؟',
+                                text: 'في قديم الزمان لاحظ الصيادون آثار أقدام الحيوانات على الأرض، فأعجبهم ذلك وطبع أحدهم أثر يديه باللون على جدار بيته لتزيينه. ومن هنا تعلم الإنسان طباعة الأثر!',
+                                tip: 'طباعة الأثر: هي الأثر الملون الناتج عن الشكل المطبوع على السطح.'
+                            },
+                            {
+                                heading: 'خطوات طباعة ورقة الشجر',
+                                text: '١- نختار ورقة شجر نظيفة ذات عروق بارزة.\n٢- نلون سطح الورقة بالفرشاة بألوان جميلة كالأصفر والأخضر.\n٣- نقلب الورقة على الصحن أو الورقة البيضاء ونضغط عليها برفق.\n٤- نرفعها لنشاهد أثرها الجميل!'
+                            }
+                        ],
+                        interactiveType: 'nature_stamp',
+                        interactiveTitle: 'ورشة الطباعة من الطبيعة 🍂🖐️',
+                        interactiveDesc: 'اختر ختماً من الطبيعة (ورقة شجر، كف اليد، زهرة) واختر لونك المفضل ثم اطبع على اللوحة!',
+                        quiz: [
+                            {
+                                q: 'ما المقصود بطباعة الأثر؟',
+                                options: ['الرسم بالقلم الرصاص', 'الأثر الملون الناتج عن الشكل المطبوع', 'قص الورق بالمقص'],
+                                correct: 1
+                            },
+                            {
+                                q: 'أي من الخامات الآتية نأخذها من الطبيعة للطباعة؟',
+                                options: ['أوراق الأشجار', 'الإسفنج الصناعي', 'الأكواب البلاستيكية'],
+                                correct: 0
+                            }
+                        ]
+                    },
+                    {
+                        id: 'u3_l2',
+                        title: 'الموضوع الثاني: أطبع أشكالاً بألواني',
+                        pages: 'ص ٥٢ - ٥٥',
+                        icon: '🧽',
+                        objectives: [
+                            'أن يتعرف الطالب على خامات متنوعة للطباعة مثل الإسفنج والخيوط الملفوفة على الخشب.',
+                            'أن يرتب خطوات الطباعة بالإسفنج ترتيباً صحيحاً.',
+                            'أن يبتكر تكوينات لونية متكررة بالطباعة.'
+                        ],
+                        explanation: [
+                            {
+                                heading: 'الطباعة بالإسفنج والخامات المتنوعة',
+                                text: 'كما تعلمت (سارة) مع والدتها، يمكننا قص الإسفنج بأشكال هندسية أو أشكال حيوانات، ثم نضع عليه اللون بالفرشاة ونطبعه على الأواني أو الورق لتزيينها.',
+                                tip: 'يمكن أيضاً لف خيوط سميكة حول قطعة خشب وغمسها في اللون لطباعة خطوط متوازية رائعة!'
+                            }
+                        ],
+                        interactiveType: 'sponge_stamp',
+                        interactiveTitle: 'مرسم الطباعة بالإسفنج والخيوط 🎨',
+                        interactiveDesc: 'استخدم قوالب الإسفنج الملونة لتزيين الإبريق واللوحة بأجمل الطبعات!',
+                        quiz: [
+                            {
+                                q: 'ما الخامة اللينة التي استخدمتها سارة لطباعة أشكال ملونة على الإبريق؟',
+                                options: ['الحجر الصلب', 'الإسفنج', 'الزجاج'],
+                                correct: 1
+                            },
+                            {
+                                q: 'عند الطباعة بالخيط الملفوف على قطعة خشب، ماذا يظهر على الورقة؟',
+                                options: ['أثر خطوط متوازية ملونة', 'دائرة كبيرة فقط', 'لا يظهر شيء'],
+                                correct: 0
+                            }
+                        ]
+                    }
+                ],
+                unitExam: [
+                    {
+                        q: 'س١: الأثر الملون الناتج عن الشكل المطبوع يسمى:',
+                        options: ['الزخرفة الهندسية', 'طباعة الأثر', 'التشكيل بالطين'],
+                        correct: 1
+                    },
+                    {
+                        q: 'س٢: ما الخطوة الأولى عند طباعة ورقة الشجر؟',
+                        options: ['رفع الورقة عن الصحن', 'اختيار ورقة شجر وتلوينها بالفرشاة', 'غسل اليدين قبل البدء بالرسم'],
+                        correct: 1
+                    },
+                    {
+                        q: 'س٣: من الخامات التي يمكن استخدامها للطباعة في المنزل والمدرسة:',
+                        options: ['أوراق الأشجار والإسفنج', 'الماء النقي فقط', 'الهواء'],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 'unit4',
+                number: 'الوحدة الرابعة',
+                title: 'مجال التشكيل المسطح والمجسم',
+                icon: '🏺',
+                color: 'from-amber-200 to-orange-200',
+                btnColor: 'bg-amber-400 hover:bg-amber-500 text-slate-900',
+                bgLight: 'bg-amber-50',
+                borderLight: 'border-amber-200',
+                textMain: 'text-amber-700',
+                description: 'نبدع في تشكيل المجسمات بالطين وعجينة الرمل، ونصنع أحفورتنا الصغيرة، ونعيد تدوير الورق لصنع أسماك ملونة!',
+                lessons: [
+                    {
+                        id: 'u4_l1',
+                        title: 'الموضوع الأول: التشكيل بالطين',
+                        pages: 'ص ٥٨ - ٦٨',
+                        icon: '🪨',
+                        objectives: [
+                            'أن يدرك الطالب تنوع الصخور في الطبيعة (في الجبال، الأودية، البحار، والنيازك الفضائية).',
+                            'أن يتعرف على أدوات التشكيل بالطين (الطينة، اللوح الخشبي، أداة التشكيل "الدفرة").',
+                            'أن ينفذ خطوات تشكيل صخور من الطين أو عجينة الرمل.'
+                        ],
+                        explanation: [
+                            {
+                                heading: 'الصخور والتربة الطينية',
+                                text: 'خلق الله الصخور بأحجام وألوان متنوعة، وبعضها يتفتت ليصبح تربة. التربة الطينية عندما تُنقى من الشوائب وتُخلط بالماء تصبح طينة طرية سهلة التشكيل!',
+                                tip: 'أدوات التشكيل بالطين هي: قطعة الطين، اللوح الخشبي، وأداة التشكيل الخشبية أو البلاستيكية وتسمى (الدفرة).'
+                            },
+                            {
+                                heading: 'خطوات تشكيل الصخور بالطين',
+                                text: '١- نقسم الطين إلى كتلة كبيرة وكتلة صغيرة.\n٢- نعجن الطينة باليد لتهيئتها.\n٣- نشكلها بالضغط بالأصابع.\n٤- ننظم الملامس ونحفر الشقوق باستخدام (الدفرة) ثم نتركها تجف.'
+                            }
+                        ],
+                        interactiveType: 'clay_studio',
+                        interactiveTitle: 'محاكي التشكيل بالطين والدفرة 🏺',
+                        interactiveDesc: 'اضغط على قطعة الطين لتشكيلها، واستخدم أداة "الدفرة" لعمل ملامس صخرية رائعة!',
+                        quiz: [
+                            {
+                                q: 'ماذا تسمى أداة التشكيل التي نستخدمها لعمل ملامس على الطين؟',
+                                options: ['الدفرة', 'الفرشاة', 'المقص'],
+                                correct: 0
+                            },
+                            {
+                                q: 'أين توجد الصخرة الفضائية (النيزك) التي عُثر عليها في الربع الخالي؟',
+                                options: ['في المتحف الوطني بالرياض', 'في البحر الأحمر', 'في المدرسة'],
+                                correct: 0
+                            },
+                            {
+                                q: 'كيف تصبح التربة الطينية صالحة للتشكيل؟',
+                                options: ['بتنقيتها من الشوائب ومزجها بالماء', 'بوضعها في النار', 'بخلطها بالورق'],
+                                correct: 0
+                            }
+                        ]
+                    },
+                    {
+                        id: 'u4_l2',
+                        title: 'الموضوع الثاني: أحفورتي الصغيرة',
+                        pages: 'ص ٦٩ - ٧٤',
+                        icon: '🐚',
+                        objectives: [
+                            'أن يعرف الطالب معنى "الأحفور" (أثر لنبتة أو حيوان عاش في الماضي).',
+                            'أن يميز بين الأثر الغائر في الطين والأثر البارز بالجبس.',
+                            'أن يطبق خطوات عمل قالب أحفورة لنجمة البحر أو القواقع أو بصمة اليد.'
+                        ],
+                        explanation: [
+                            {
+                                heading: 'ما هو الأحفور؟',
+                                text: 'قبل ملايين السنين عاشت كائنات ونباتات، وعندما دُفنت في الطين والرمل تركت أثراً تحجر مع الزمن ويُسمى (الأحفور).',
+                                tip: 'الأحفور: هو كل أثر لنبتة أو حيوان عاش في الماضي.'
+                            },
+                            {
+                                heading: 'كيف نصنع أحفورة؟',
+                                text: 'نفرد قطعة طين سميكة، ونضغط عليها عنصراً من الطبيعة (مثل نجمة البحر أو صدفة) ثم نرفعه بحذر فيظهر الأثر الغائر. ويمكننا صب مزيج الجبس والماء داخل القالب للحصول على أحفورة بارزة صلبة بعد الجفاف!'
+                            }
+                        ],
+                        interactiveType: 'fossil_maker',
+                        interactiveTitle: 'مختبر صناعة الأحافير الصغيرة 🦴🐚',
+                        interactiveDesc: 'اختر كائناً بحرياً أو ورقة نبات، واضغطه في الطين لصنع أحفورتك الخاصة!',
+                        quiz: [
+                            {
+                                q: 'ما تعريف الأحفور؟',
+                                options: ['نوع من الألوان المائية', 'كل أثر لنبتة أو حيوان عاش في الماضي', 'ورقة شجر خضراء'],
+                                correct: 1
+                            },
+                            {
+                                q: 'ماذا نستخدم لصب قالب الأحفورة والحصول على شكل مجسم بارز؟',
+                                options: ['الجبس المخلوط بالماء', 'العصير', 'الرمل الجاف'],
+                                correct: 0
+                            }
+                        ]
+                    },
+                    {
+                        id: 'u4_l3',
+                        title: 'الموضوع الثالث: أسماكي المخططة',
+                        pages: 'ص ٧٥ - ٧٩',
+                        icon: '🐠',
+                        objectives: [
+                            'أن يدرك الطالب أهمية إعادة تدوير الأوراق والأكياس القديمة للمحافظة على نظافة البيئة.',
+                            'أن يوظف أنواع الخطوط (مستقيمة، متعرجة، منكسرة) في تزيين السمكة.',
+                            'أن ينفذ مجسم سمكة منتفخة باستخدام الكيس الورقي وقصاصات الورق.'
+                        ],
+                        explanation: [
+                            {
+                                heading: 'نحافظ على بيئتنا بالفن',
+                                text: 'بدلاً من رمي الأكياس الورقية والصحف والمجلات القديمة وتلويث البيئة، يمكننا إعادة استخدامها لصنع أعمال فنية جميلة مثل (الأسماك المخططة)!',
+                                tip: 'سبحان الله الذي زين الأسماك في البحار بخطوط مستقيمة ومتعرجة بألوان زاهية.'
+                            },
+                            {
+                                heading: 'خطوات صنع السمكة المجسمة',
+                                text: '١- نرسم خطوطاً مستقيمة ومتعرجة ومنكسرة على الكيس الورقي.\n٢- نلونها بالألوان المائية الزاهية ونتركها تجف.\n٣- نقص أوراقاً قديمة ونحشو بها الكيس ليعطي بروزاً وانتفاخاً للسمكة.\n٤- نربط طرف الكيس بخيط قوي ليتكون ذيل السمكة!'
+                            }
+                        ],
+                        interactiveType: 'fish_designer',
+                        interactiveTitle: 'مصمم الأسماك المخططة 🐟🎨',
+                        interactiveDesc: 'اختر ألوانك ونوع الخطوط (مستقيمة، متعرجة، منكسرة) وزين سمكتك لتسبح في البحر!',
+                        quiz: [
+                            {
+                                q: 'كيف نحافظ على نظافة بيئتنا من الأوراق والأكياس القديمة؟',
+                                options: ['نلقيها في الشارع', 'نعيد تدويرها ونصنع منها أعمالاً فنية جميلة', 'نحرقها'],
+                                correct: 1
+                            },
+                            {
+                                q: 'لماذا نحشو الكيس الورقي بقصاصات الورق عند صنع السمكة؟',
+                                options: ['ليعطي بروزاً وانتفاخاً مجسماً للسمكة', 'ليصبح ثقيلاً جداً', 'لتغيير لونه'],
+                                correct: 0
+                            }
+                        ]
+                    }
+                ],
+                unitExam: [
+                    {
+                        q: 'س١: نوع من التربة تُنقى من الشوائب وتمزج بالماء لتصبح طينة طرية:',
+                        options: ['التربة الرملية', 'التربة الطينية', 'التربة الصخرية'],
+                        correct: 1
+                    },
+                    {
+                        q: 'س٢: كل أثر لنبتة أو حيوان عاش في الماضي يُسمى:',
+                        options: ['الأحفور', 'الزخرفة', 'الطباعة'],
+                        correct: 0
+                    },
+                    {
+                        q: 'س٣: أداة التشكيل التي نستخدمها لتنظيم الملامس على الطين تسمى:',
+                        options: ['الدفرة', 'الفرشاة', 'المسطرة'],
+                        correct: 0
+                    },
+                    {
+                        q: 'س٤: أي من الخامات الآتية نستخدمها لصنع مجسم السمكة المخططة؟',
+                        options: ['الأكياس الورقية وقصاصات الورق القديمة', 'الحديد والأسلاك', 'الزجاج'],
+                        correct: 0
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. إدارة حالة التطبيق (State Management)
+        // ==========================================
+        const DEFAULT_SCHOOL = 'ابتدائية عفراء';
+        const DEFAULT_TEACHER = 'أ. فاطمة الشهراني';
+
+        let state = {
+            stars: 0,
+            completedItems: [],
+            allStudentsRoster: [],
+            profile: { school: DEFAULT_SCHOOL, teacher: DEFAULT_TEACHER, student: '' },
+            isEditingProfile: false,
+            currentView: 'home', // 'home' | 'unit' | 'lesson' | 'unit_exam' | 'teacher_dashboard'
+            activeUnitId: null,
+            activeLessonId: null,
+            activeTab: 'explain'
+        };
+
+        function saveState() {
+            document.getElementById('stars-count').innerText = state.stars;
+            if (typeof window.syncToCloud === 'function') {
+                window.syncToCloud();
+            }
+        }
+
+        function saveProfileForm() {
+            const schoolInput = document.getElementById('input-school');
+            const teacherInput = document.getElementById('input-teacher');
+            const studentInput = document.getElementById('input-student');
+
+            const schoolVal = schoolInput ? schoolInput.value.trim() : state.profile.school;
+            const teacherVal = teacherInput ? teacherInput.value.trim() : state.profile.teacher;
+            const studentVal = studentInput ? studentInput.value.trim() : '';
+
+            state.profile = {
+                school: schoolVal || DEFAULT_SCHOOL,
+                teacher: teacherVal || DEFAULT_TEACHER,
+                student: studentVal
+            };
+            state.isEditingProfile = false;
+            saveState();
+            showToast('تم حفظ اسم الفنانة الصغيرة بنجاح! 🌸✨', 'bg-pink-500');
+            render();
+        }
+
+        function saveQuickStudentName() {
+            const quickInput = document.getElementById('quick-student-input');
+            if (!quickInput) return;
+            const studentVal = quickInput.value.trim();
+            if (!studentVal) {
+                showToast('اكتبي اسمكِ الجميل أولاً يا مبدعة 🌷', 'bg-amber-500');
+                return;
+            }
+            state.profile.student = studentVal;
+            saveState();
+            showToast(`أهلاً بكِ يا ${studentVal} في مرسمكِ! 🌸✨`, 'bg-pink-500');
+            render();
+        }
+
+        function toggleEditProfile() {
+            state.isEditingProfile = !state.isEditingProfile;
+            render();
+        }
+
+        function addStars(amount, itemId = null) {
+            if (itemId && state.completedItems.includes(itemId)) {
+                showToast('لقد حصلت على نجوم هذا النشاط مسبقاً يا مبدعة! 🌟', 'bg-amber-500');
+                return;
+            }
+            if (itemId) {
+                state.completedItems.push(itemId);
+            }
+            state.stars += amount;
+            saveState();
+            showToast(`رائع! حصلتِ على +${amount} نجوم ذهبية ⭐`, 'bg-emerald-500');
+            render();
+        }
+
+        function showToast(msg, bgClass = 'bg-pink-600') {
+            const box = document.getElementById('toast-box');
+            const content = document.getElementById('toast-content');
+            if (!box || !content) return;
+            content.className = `px-6 py-3 rounded-2xl shadow-2xl font-bold text-white flex items-center gap-3 text-sm sm:text-base animate-pop ${bgClass}`;
+            content.innerText = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3000);
+        }
+
+        // ==========================================
+        // 2.5 نافذة التقرير وإرساله للمعلمة
+        // ==========================================
+        function buildStudentReportText() {
+            const studentName = state.profile.student || 'طالبة مبدعة (لم يُكتب الاسم بعد)';
+            const schoolName = state.profile.school || DEFAULT_SCHOOL;
+            const teacherName = state.profile.teacher || DEFAULT_TEACHER;
+
+            const lessonsDone = state.completedItems.filter(id => id.endsWith('_quiz')).length;
+            const examsDone = state.completedItems.filter(id => id.endsWith('_exam')).length;
+
+            // أسماء الدروس المنجزة
+            let completedTitles = [];
+            curriculumData.forEach(u => {
+                u.lessons.forEach(l => {
+                    if (state.completedItems.includes(l.id + '_quiz')) {
+                        completedTitles.push(`✅ ${l.title}`);
+                    }
+                });
+                if (state.completedItems.includes(u.id + '_exam')) {
+                    completedTitles.push(`🏆 تقويم ${u.number} (${u.title})`);
+                }
+            });
+
+            const detailsStr = completedTitles.length > 0 ? completedTitles.join('\n') : '• لا توجد دروس مكتملة بعد';
+
+            return `🎨 *تقرير إنجاز مادة التربية الفنية*\n` +
+                   `🏫 المدرسة: ${schoolName}\n` +
+                   `👩‍🏫 المعلمة: ${teacherName}\n` +
+                   `👧 اسم الطالبة: *${studentName}*\n` +
+                   `⭐ مجموع النقاط الذهبية: *${state.stars} نقطة*\n` +
+                   `📚 الدروس المنجزة: ${lessonsDone} من 11 درس\n` +
+                   `🏆 تقويمات الوحدات: ${examsDone} من 4 وحدات\n\n` +
+                   `*تفاصيل الإنجاز:*\n${detailsStr}`;
+        }
+
+        function openReportModal() {
+            const modal = document.getElementById('report-modal');
+            const box = document.getElementById('report-preview-box');
+            if (!modal || !box) return;
+
+            const reportText = buildStudentReportText();
+            box.innerHTML = reportText.replace(/\n/g, '<br>').replace(/\*(.*?)\*/g, '<strong class="text-slate-900">$1</strong>');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReportModal() {
+            const modal = document.getElementById('report-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function sendReportWhatsApp() {
+            const text = encodeURIComponent(buildStudentReportText());
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
+
+        function copyReportText() {
+            const text = buildStudentReportText();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('تم نسخ التقرير! يمكنكِ لصقه وإرساله للمعلمة الآن 📋✨', 'bg-indigo-600');
+                }).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('تم نسخ التقرير بنجاح! 📋✨', 'bg-indigo-600');
+        }
+
+        function openSafetyModal() {
+            const modal = document.getElementById('safety-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeSafetyModal() {
+            const modal = document.getElementById('safety-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        // ==========================================
+        // 3. التنقل وعرض الصفحات (Navigation & Rendering)
+        // ==========================================
+        function goHome() {
+            state.currentView = 'home';
+            state.activeUnitId = null;
+            state.activeLessonId = null;
+            render();
+        }
+
+        function openTeacherDashboard() {
+            state.currentView = 'teacher_dashboard';
+            state.activeUnitId = null;
+            state.activeLessonId = null;
+            render();
+        }
+
+        function openUnit(unitId) {
+            state.currentView = 'unit';
+            state.activeUnitId = unitId;
+            render();
+        }
+
+        function openLesson(unitId, lessonId, tab = 'objectives') {
+            state.currentView = 'lesson';
+            state.activeUnitId = unitId;
+            state.activeLessonId = lessonId;
+            state.activeTab = tab;
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openUnitExam(unitId) {
+            state.currentView = 'unit_exam';
+            state.activeUnitId = unitId;
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchLessonTab(tab) {
+            state.activeTab = tab;
+            render();
+        }
+
+        function renderMainNavTabs() {
+            const nav = document.getElementById('main-nav-tabs');
+            if (!nav) return;
+
+            const isHome = state.currentView === 'home';
+            const isTeacher = state.currentView === 'teacher_dashboard';
+
+            let tabsHtml = `
+                <button onclick="goHome()" class="shrink-0 px-4 py-2 rounded-2xl font-black text-xs sm:text-sm transition flex items-center gap-1.5 border ${isHome ? 'bg-pink-200 border-pink-400 text-pink-900 shadow-sm scale-105' : 'bg-pink-50 border-pink-100 hover:bg-pink-100 text-pink-700'}">
+                    <span>🏠</span>
+                    <span>اللوحة الرئيسية</span>
+                </button>
+            `;
+
+            const unitColors = [
+                { active: 'bg-rose-200 border-rose-400 text-rose-900', idle: 'bg-rose-50 border-rose-100 text-rose-700 hover:bg-rose-100' },
+                { active: 'bg-purple-200 border-purple-400 text-purple-900', idle: 'bg-purple-50 border-purple-100 text-purple-700 hover:bg-purple-100' },
+                { active: 'bg-emerald-200 border-emerald-400 text-emerald-900', idle: 'bg-emerald-50 border-emerald-100 text-emerald-700 hover:bg-emerald-100' },
+                { active: 'bg-amber-200 border-amber-400 text-amber-900', idle: 'bg-amber-50 border-amber-100 text-amber-800 hover:bg-amber-100' }
+            ];
+
+            curriculumData.forEach((u, idx) => {
+                const active = (state.activeUnitId === u.id && state.currentView !== 'home' && !isTeacher);
+                const c = unitColors[idx % unitColors.length];
+                tabsHtml += `
+                    <button onclick="openUnit('${u.id}')" class="shrink-0 px-4 py-2 rounded-2xl font-black text-xs sm:text-sm transition flex items-center gap-1.5 border ${active ? `${c.active} shadow-sm scale-105` : c.idle}">
+                        <span>${u.icon}</span>
+                        <span>${u.title}</span>
+                    </button>
+                `;
+            });
+
+            tabsHtml += `
+                <button onclick="openTeacherDashboard()" class="shrink-0 px-4 py-2 rounded-2xl font-black text-xs sm:text-sm transition flex items-center gap-1.5 mr-auto border ${isTeacher ? 'bg-sky-200 border-sky-400 text-sky-900 shadow-sm scale-105' : 'bg-sky-50 border-sky-100 hover:bg-sky-100 text-sky-700'}">
+                    <span>👩‍🏫</span>
+                    <span>سجل المعلمة</span>
+                </button>
+            `;
+
+            nav.innerHTML = tabsHtml;
+        }
+
+        function render() {
+            document.getElementById('stars-count').innerText = state.stars;
+            renderMainNavTabs();
+            const container = document.getElementById('app-container');
+
+            if (state.currentView === 'home') {
+                container.innerHTML = renderHomeView();
+            } else if (state.currentView === 'teacher_dashboard') {
+                container.innerHTML = renderTeacherDashboardView();
+            } else if (state.currentView === 'unit') {
+                container.innerHTML = renderUnitView();
+            } else if (state.currentView === 'lesson') {
+                container.innerHTML = renderLessonView();
+                if (state.activeTab === 'activity') {
+                    setTimeout(initInteractiveCanvasIfNeeded, 50);
+                }
+            } else if (state.currentView === 'unit_exam') {
+                container.innerHTML = renderUnitExamView();
+            }
+        }
+
+        // ==========================================
+        // 4. واجهة الصفحة الرئيسية (Home View)
+        // ==========================================
+        function renderHomeView() {
+            const completedCount = state.completedItems.filter(id => id.includes('_quiz') || id.includes('_exam')).length;
+
+            let profileCardHtml = '';
+            if (state.isEditingProfile) {
+                profileCardHtml = `
+                <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-7 shadow-xl border-4 border-pink-300 mb-8 relative overflow-hidden animate-pop">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-500 to-amber-400 text-white flex items-center justify-center text-2xl shadow">🎀</span>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-black text-pink-600">بطاقة الفنانة الصغيرة</h3>
+                            <p class="text-xs text-slate-500 font-bold">بيانات المدرسة والمعلمة مثبتة، ويمكنكِ كتابة أو تعديل اسمكِ هنا!</p>
+                        </div>
+                    </div>
+                    <div class="grid sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-black text-purple-700 mb-1.5">🏫 اسم المدرسة:</label>
+                            <input id="input-school" type="text" value="${state.profile.school || DEFAULT_SCHOOL}" class="w-full px-4 py-3 rounded-2xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none bg-purple-50/50 font-bold text-sm text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-black text-cyan-700 mb-1.5">👩‍🏫 اسم المعلمة:</label>
+                            <input id="input-teacher" type="text" value="${state.profile.teacher || DEFAULT_TEACHER}" class="w-full px-4 py-3 rounded-2xl border-2 border-cyan-200 focus:border-cyan-500 focus:outline-none bg-cyan-50/50 font-bold text-sm text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-black text-pink-700 mb-1.5">👧 اسم الطالبة المبدعة:</label>
+                            <input id="input-student" type="text" value="${state.profile.student || ''}" placeholder="اكتبي اسمكِ هنا..." class="w-full px-4 py-3 rounded-2xl border-2 border-pink-200 focus:border-pink-500 focus:outline-none bg-pink-50/50 font-bold text-sm text-slate-800">
+                        </div>
+                    </div>
+                    <div class="mt-5 flex justify-end gap-2">
+                        <button onclick="toggleEditProfile()" class="px-5 py-2.5 rounded-2xl bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">إلغاء</button>
+                        <button onclick="saveProfileForm()" class="px-7 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 hover:opacity-95 text-white font-black text-xs sm:text-sm shadow-lg transition transform hover:scale-105">
+                            💾 حفظ البيانات
+                        </button>
+                    </div>
+                </div>
+                `;
+            } else {
+                const studentDisplay = state.profile.student
+                    ? `<div class="flex items-center justify-between gap-2 w-full">
+                           <span class="font-black text-slate-800 text-sm sm:text-base">${state.profile.student}</span>
+                           <button onclick="toggleEditProfile()" class="text-xs px-2.5 py-1 rounded-xl bg-pink-200/80 hover:bg-pink-300 text-pink-900 font-bold transition">✏️ تعديل</button>
+                       </div>`
+                    : `<div class="flex items-center gap-1.5 mt-1 w-full">
+                           <input id="quick-student-input" type="text" placeholder="اكتبي اسمكِ هنا..." class="w-full px-3 py-1.5 rounded-xl border-2 border-pink-300 focus:border-pink-500 focus:outline-none bg-white font-bold text-xs sm:text-sm text-slate-800">
+                           <button onclick="saveQuickStudentName()" class="px-3 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-black text-xs shrink-0 shadow">حفظ</button>
+                       </div>`;
+
+                profileCardHtml = `
+                <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-lg border-4 border-amber-300 mb-8 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-amber-100">
+                        <span class="text-xs font-black text-amber-800 flex items-center gap-1.5">
+                            <span>🪪</span> بطاقة الفنانة الصغيرة
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 flex items-center gap-1">
+                                <span>☁️</span> محفوظ تلقائياً
+                            </span>
+                            <button onclick="openReportModal()" class="text-xs font-black px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow hover:opacity-95 transition">
+                                📤 إرسال التقدم للمعلمة
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid sm:grid-cols-3 gap-4 w-full">
+                        <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-3.5 flex items-center gap-3">
+                            <span class="text-3xl">🏫</span>
+                            <div>
+                                <span class="text-[11px] font-extrabold text-purple-600 block">المدرسة</span>
+                                <span class="font-black text-slate-800 text-sm sm:text-base">${state.profile.school || DEFAULT_SCHOOL}</span>
+                            </div>
+                        </div>
+                        <div class="bg-cyan-50 border-2 border-cyan-200 rounded-2xl p-3.5 flex items-center gap-3">
+                            <span class="text-3xl">👩‍🏫</span>
+                            <div>
+                                <span class="text-[11px] font-extrabold text-cyan-600 block">المعلمة</span>
+                                <span class="font-black text-slate-800 text-sm sm:text-base">${state.profile.teacher || DEFAULT_TEACHER}</span>
+                            </div>
+                        </div>
+                        <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-3.5 flex items-center gap-3">
+                            <span class="text-3xl">👧</span>
+                            <div class="flex-1 min-w-0">
+                                <span class="text-[11px] font-extrabold text-pink-600 block">الفنانة الصغيرة</span>
+                                ${studentDisplay}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }
+
+            let unitsHtml = curriculumData.map(unit => {
+                const unitCompleted = unit.lessons.filter(l => state.completedItems.includes(l.id + '_quiz')).length;
+                const examDone = state.completedItems.includes(unit.id + '_exam');
+
+                return `
+                <div onclick="openUnit('${unit.id}')" class="art-card cursor-pointer bg-white/95 rounded-3xl p-6 shadow-md border-4 ${unit.borderLight} flex flex-col justify-between relative overflow-hidden group">
+                    <div class="absolute -left-6 -top-6 w-28 h-28 rounded-full bg-gradient-to-br ${unit.color} opacity-15 group-hover:scale-125 transition-transform"></div>
+                    
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3.5 py-1 rounded-full text-xs font-extrabold ${unit.bgLight} ${unit.textMain}">${unit.number}</span>
+                            <span class="text-4xl bg-gradient-to-br from-amber-50 to-pink-50 w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm border border-pink-100">${unit.icon}</span>
+                        </div>
+                        <h3 class="text-2xl font-black text-slate-800 mb-2">${unit.title}</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">${unit.description}</p>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <div class="text-xs font-bold text-slate-500">
+                            <span>الدروس المنجزة: </span>
+                            <span class="${unit.textMain} font-black">${unitCompleted} / ${unit.lessons.length}</span>
+                            ${examDone ? '<span class="mr-2 text-emerald-600">✅ تقويم الوحدة</span>' : ''}
+                        </div>
+                        <span class="px-4 py-2 rounded-2xl ${unit.btnColor} text-xs font-black shadow-sm transition">
+                            ادخل الوحدة ←
+                        </span>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            return `
+                <!-- بطاقة المدرسة والمعلمة والطالبة -->
+                ${profileCardHtml}
+
+                <!-- بانر الترحيب الفاتح المبهج -->
+                <div class="bg-gradient-to-r from-pink-100 via-amber-50 to-sky-100 rounded-3xl p-6 sm:p-10 text-slate-800 shadow-md mb-8 relative overflow-hidden border-4 border-pink-200">
+                    <div class="relative z-10 max-w-2xl">
+                        <span class="inline-block px-4 py-1 rounded-full bg-amber-200 text-amber-900 border border-amber-300 text-xs sm:text-sm font-black mb-3 shadow-sm">
+                            🌟 أهلاً بكِ يا ${state.profile.student ? state.profile.student : 'فنانة المستقبل'}!
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black mb-3 leading-tight text-pink-700">
+                            اللوحة الرئيسية • مرسم الإبداع والجمال
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base font-bold mb-6 leading-relaxed">
+                            استكشفي عالم الألوان والزخرفة والطباعة والتشكيل بالطين من خلال التبويبات الممتعة والمرسم التفاعلي!
+                        </p>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="openUnit('unit1')" class="px-6 py-3 rounded-2xl bg-pink-400 hover:bg-pink-500 text-white font-black text-sm shadow transition transform hover:scale-105">
+                                🚀 ابدئي الرحلة الفنية الآن
+                            </button>
+                            <button onclick="openReportModal()" class="px-5 py-3 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border-2 border-emerald-300 font-black text-sm shadow-sm transition">
+                                📤 أرسلي إنجازكِ للمعلمة
+                            </button>
+                        </div>
+                    </div>
+                    <div class="hidden lg:flex absolute left-10 top-1/2 -translate-y-1/2 text-8xl select-none gap-4">
+                        <span class="animate-float">🎨</span>
+                        <span class="animate-float" style="animation-delay: 0.5s;">🦋</span>
+                    </div>
+                </div>
+
+                <!-- عنوان الوحدات -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-800">🌈 وحدات المقرر الدراسي (الجزء الأول)</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 font-semibold">اختاري الوحدة من التبويبات بالأعلى أو من البطاقات أدناه</p>
+                    </div>
+                    <div class="bg-white px-4 py-2 rounded-2xl border-2 border-pink-200 text-xs font-bold text-slate-600 shadow-sm">
+                        الإنجاز العام: <span class="text-pink-600 font-black">${completedCount}</span> محطة مكتملة 🏆
+                    </div>
+                </div>
+
+                <!-- شبكة الوحدات -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    ${unitsHtml}
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 4.5 لوحة متابعة المعلمة (Teacher Dashboard)
+        // ==========================================
+        function renderTeacherDashboardView() {
+            const roster = state.allStudentsRoster || [];
+
+            let rowsHtml = '';
+            if (roster.length === 0) {
+                rowsHtml = `
+                <div class="text-center py-10 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+                    <span class="text-4xl block mb-2">📋</span>
+                    <p class="font-black text-slate-700 text-base">لا توجد بيانات طالبات مسجلة في السجل السحابي بعد</p>
+                    <p class="text-xs text-slate-500 font-semibold mt-1">بمجرد أن تكتب الطالبة اسمها في اللوحة الرئيسية وتنجز دروسها، سيظهر اسمها ونقاطها هنا تلقائياً!</p>
+                </div>
+                `;
+            } else {
+                rowsHtml = `
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-purple-50 text-purple-900 text-xs sm:text-sm font-black border-b-2 border-purple-200">
+                                <th class="p-3 rounded-tr-xl">#</th>
+                                <th class="p-3">اسم الطالبة المبدعة</th>
+                                <th class="p-3">النقاط الذهبية</th>
+                                <th class="p-3">الدروس المنجزة</th>
+                                <th class="p-3 rounded-tl-xl">تقويمات الوحدات</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-xs sm:text-sm font-bold">
+                            ${roster.map((st, index) => {
+                                const items = Array.isArray(st.completedItems) ? st.completedItems : [];
+                                const lessons = items.filter(i => i.endsWith('_quiz')).length;
+                                const exams = items.filter(i => i.endsWith('_exam')).length;
+                                return `
+                                <tr class="hover:bg-pink-50/50 transition">
+                                    <td class="p-3 font-black text-slate-500">${index + 1}</td>
+                                    <td class="p-3 font-black text-slate-800 flex items-center gap-2">
+                                        <span>👧</span>
+                                        <span>${st.studentName}</span>
+                                    </td>
+                                    <td class="p-3">
+                                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-black">⭐ ${st.stars || 0}</span>
+                                    </td>
+                                    <td class="p-3 text-indigo-700 font-black">${lessons} / 11 درس</td>
+                                    <td class="p-3 text-emerald-700 font-black">${exams} / 4 وحدات</td>
+                                </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                `;
+            }
+
+            return `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-purple-300 animate-pop">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-500 text-white flex items-center justify-center text-3xl shadow">
+                                👩‍🏫
+                            </div>
+                            <div>
+                                <span class="text-xs font-black text-purple-600">${DEFAULT_SCHOOL}</span>
+                                <h2 class="text-xl sm:text-2xl font-black text-slate-800">سجل متابعة المعلمة: ${DEFAULT_TEACHER}</h2>
+                                <p class="text-xs text-slate-500 font-semibold">تظهر هنا أسماء الطالبات ونقاطهن المحدثة تلقائياً عبر السحابة</p>
+                            </div>
+                        </div>
+                        <button onclick="goHome()" class="px-5 py-2.5 rounded-2xl bg-pink-500 hover:bg-pink-600 text-white font-black text-xs sm:text-sm shadow">
+                            → العودة للوحة الرئيسية
+                        </button>
+                    </div>
+
+                    ${rowsHtml}
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 5. واجهة الوحدة الدراسية (Unit View)
+        // ==========================================
+        function renderUnitView() {
+            const unit = curriculumData.find(u => u.id === state.activeUnitId);
+            if (!unit) return goHome();
+
+            const examCompleted = state.completedItems.includes(unit.id + '_exam');
+
+            let lessonsList = unit.lessons.map((lesson, idx) => {
+                const isDone = state.completedItems.includes(lesson.id + '_quiz');
+                return `
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border-2 ${isDone ? 'border-emerald-300' : 'border-slate-100'} hover:border-indigo-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start sm:items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl ${unit.bgLight} ${unit.textMain} flex items-center justify-center text-3xl shrink-0 font-black">
+                            ${lesson.icon}
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600">${lesson.pages}</span>
+                                ${isDone ? '<span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-700">مكتمل ⭐</span>' : ''}
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-black text-slate-800">${lesson.title}</h3>
+                            <p class="text-xs text-slate-500 mt-1 font-semibold">يحتوي على: الأهداف • الشرح • ورشة تفاعلية • أسئلة الدرس</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 shrink-0">
+                        <button onclick="openLesson('${unit.id}', '${lesson.id}', 'objectives')" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm transition">
+                            🎯 ابدأ الدرس
+                        </button>
+                        <button onclick="openLesson('${unit.id}', '${lesson.id}', 'activity')" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs sm:text-sm transition">
+                            🎨 النشاط التفاعلي
+                        </button>
+                        <button onclick="openLesson('${unit.id}', '${lesson.id}', 'quiz')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition">
+                            ❓ أسئلة الدرس
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="bg-gradient-to-r ${unit.color} rounded-3xl p-6 sm:p-8 text-slate-800 shadow-sm mb-8 border-2 ${unit.borderLight}">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <button onclick="goHome()" class="text-slate-600 hover:text-slate-900 text-xs font-bold mb-2 inline-flex items-center gap-1">
+                                → العودة لجميع الوحدات
+                            </button>
+                            <div class="flex items-center gap-3">
+                                <span class="text-4xl bg-white/80 p-2 rounded-2xl shadow-sm">${unit.icon}</span>
+                                <div>
+                                    <span class="text-xs font-extrabold uppercase tracking-wider bg-white/80 text-slate-700 px-3 py-1 rounded-full">${unit.number}</span>
+                                    <h2 class="text-2xl sm:text-3xl font-black mt-1 text-slate-900">${unit.title}</h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white/75 backdrop-blur-md p-4 rounded-2xl max-w-md text-xs sm:text-sm font-bold text-slate-700 border border-white">
+                            ${unit.description}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4 mb-8">
+                    <h3 class="text-lg font-black text-slate-700 px-1">📚 موضوعات ودروس الوحدة:</h3>
+                    ${lessonsList}
+                </div>
+
+                <div class="bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 rounded-3xl p-6 sm:p-8 text-slate-800 shadow-md flex flex-col sm:flex-row items-center justify-between gap-6 border-4 border-amber-300">
+                    <div class="flex items-center gap-4 text-center sm:text-right">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-300 text-amber-900 flex items-center justify-center text-3xl shrink-0 shadow-sm">
+                            🏆
+                        </div>
+                        <div>
+                            <span class="text-amber-700 text-xs font-black">التقييم النهائي للوحدة</span>
+                            <h3 class="text-xl sm:text-2xl font-black text-slate-900">تقويم ${unit.number}: ${unit.title}</h3>
+                            <p class="text-slate-600 text-xs sm:text-sm font-bold mt-1">اختبري معلوماتكِ في جميع دروس الوحدة واحصلي على وسام الإتقان و١٠ نجوم!</p>
+                        </div>
+                    </div>
+                    <button onclick="openUnitExam('${unit.id}')" class="px-7 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-sm sm:text-base shadow transition transform hover:scale-105 shrink-0">
+                        ${examCompleted ? '🔄 إعادة تقويم الوحدة' : '📝 ابدئي تقويم الوحدة'}
+                    </button>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 6. واجهة الدرس التفصيلية (Lesson View)
+        // ==========================================
+        function renderLessonView() {
+            const unit = curriculumData.find(u => u.id === state.activeUnitId);
+            const lesson = unit.lessons.find(l => l.id === state.activeLessonId);
+
+            const tabs = [
+                { id: 'objectives', label: '🎯 الأهداف', color: 'indigo' },
+                { id: 'explain', label: '📖 الشرح الممتع', color: 'sky' },
+                { id: 'activity', label: '🎨 النشاط التفاعلي', color: 'amber' },
+                { id: 'quiz', label: '❓ أسئلة الدرس', color: 'emerald' }
+            ];
+
+            let tabButtons = tabs.map(t => {
+                const active = state.activeTab === t.id;
+                return `
+                <button onclick="switchLessonTab('${t.id}')" class="flex-1 py-3 px-3 rounded-2xl font-black text-xs sm:text-sm transition flex items-center justify-center gap-1.5 ${active ? 'bg-indigo-600 text-white shadow-md scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'}">
+                    <span>${t.label}</span>
+                </button>
+                `;
+            }).join('');
+
+            let tabContent = '';
+
+            if (state.activeTab === 'objectives') {
+                tabContent = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 animate-pop">
+                    <div class="flex items-center gap-3 mb-6">
+                        <span class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl">🎯</span>
+                        <div>
+                            <h3 class="text-xl font-black text-slate-800">أهداف الدرس التعليمية</h3>
+                            <p class="text-xs text-slate-500 font-semibold">ماذا سنتعلم في هذا الدرس الجميل؟</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-4">
+                        ${lesson.objectives.map((obj, i) => `
+                            <li class="flex items-start gap-3 bg-indigo-50/60 p-4 rounded-2xl border border-indigo-100">
+                                <span class="w-7 h-7 rounded-full bg-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                                <span class="text-slate-700 font-bold text-sm sm:text-base leading-relaxed">${obj}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                    <div class="mt-8 flex justify-end">
+                        <button onclick="switchLessonTab('explain')" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow transition">
+                            التالي: انتقل إلى الشرح ←
+                        </button>
+                    </div>
+                </div>
+                `;
+            } else if (state.activeTab === 'explain') {
+                tabContent = `
+                <div class="space-y-6 animate-pop">
+                    ${lesson.explanation.map((sec, i) => `
+                        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                            <div class="flex items-center gap-3 mb-4">
+                                <span class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 font-black flex items-center justify-center text-lg">${i + 1}</span>
+                                <h3 class="text-lg sm:text-xl font-black text-slate-800">${sec.heading}</h3>
+                            </div>
+                            <p class="text-slate-700 text-sm sm:text-base leading-loose whitespace-pre-line font-medium mb-4">${sec.text}</p>
+                            ${sec.tip ? `
+                                <div class="bg-amber-50 border-r-4 border-amber-400 p-4 rounded-2xl flex items-start gap-3">
+                                    <span class="text-2xl">💡</span>
+                                    <p class="text-amber-900 font-bold text-xs sm:text-sm leading-relaxed">${sec.tip}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `).join('')}
+                    <div class="flex justify-between items-center pt-2">
+                        <button onclick="switchLessonTab('objectives')" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs sm:text-sm">
+                            → الأهداف
+                        </button>
+                        <button onclick="switchLessonTab('activity')" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm shadow-lg transition">
+                            التالي: جرب النشاط التفاعلي 🎨 ←
+                        </button>
+                    </div>
+                </div>
+                `;
+            } else if (state.activeTab === 'activity') {
+                tabContent = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border-2 border-pink-100 animate-pop">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-pink-100">
+                        <div>
+                            <h3 class="text-xl font-black text-slate-800">${lesson.interactiveTitle}</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 font-semibold mt-1">${lesson.interactiveDesc}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="saveMyArtwork('${lesson.id}', '${lesson.title}')" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-300 font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition transform hover:scale-105">
+                                <span>💾</span> احفظي عملكِ
+                            </button>
+                            <button onclick="addStars(3, '${lesson.id}_act')" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 font-black text-xs sm:text-sm flex items-center gap-1">
+                                <span>⭐</span> أتممت النشاط (+٣ نجوم)
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="interactive-workspace" class="bg-pink-50/40 rounded-2xl p-4 border-2 border-dashed border-pink-200">
+                        ${getInteractiveWorkspaceHTML(lesson.interactiveType)}
+                    </div>
+
+                    <div class="mt-6 flex justify-between items-center">
+                        <button onclick="switchLessonTab('explain')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">
+                            → الشرح
+                        </button>
+                        <button onclick="switchLessonTab('quiz')" class="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm shadow transition">
+                            التالي: أسئلة الدرس ❓ ←
+                        </button>
+                    </div>
+                </div>
+                `;
+            } else if (state.activeTab === 'quiz') {
+                tabContent = renderQuizSection(lesson.quiz, lesson.id + '_quiz', 'أسئلة تقويم الدرس', 5, () => {
+                    openUnit(unit.id);
+                });
+            }
+
+            return `
+                <div class="mb-6">
+                    <button onclick="openUnit('${unit.id}')" class="text-indigo-600 hover:underline font-bold text-xs sm:text-sm mb-2 inline-flex items-center gap-1">
+                        → العودة إلى ${unit.number}: ${unit.title}
+                    </button>
+                    <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">${lesson.icon}</span>
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-black text-slate-800">${lesson.title}</h2>
+                                <span class="text-xs font-bold text-slate-400">كتاب الطالب: ${lesson.pages}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-6">
+                    ${tabButtons}
+                </div>
+
+                ${tabContent}
+            `;
+        }
+
+        // ==========================================
+        // 7. مكون الأسئلة والاختبارات (Quiz & Unit Exam)
+        // ==========================================
+        let currentQuizAnswers = {};
+
+        function renderQuizSection(questions, completionId, title, rewardStars, onNextCallback) {
+            currentQuizAnswers = {};
+            let qHtml = questions.map((item, qIndex) => `
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200" id="q-card-${qIndex}">
+                    <p class="font-black text-slate-800 text-base sm:text-lg mb-4">${qIndex + 1}. ${item.q}</p>
+                    <div class="grid gap-2.5">
+                        ${item.options.map((opt, optIndex) => `
+                            <button onclick="selectQuizOption(${qIndex}, ${optIndex}, ${item.correct})" id="q-${qIndex}-opt-${optIndex}" class="w-full text-right px-4 py-3 rounded-xl bg-white hover:bg-indigo-50 border-2 border-slate-200 font-bold text-sm sm:text-base text-slate-700 transition flex items-center justify-between">
+                                <span>${opt}</span>
+                                <span id="q-${qIndex}-icon-${optIndex}" class="text-lg"></span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-feedback-${qIndex}" class="mt-3 text-xs sm:text-sm font-black hidden"></div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 animate-pop">
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b">
+                        <div class="flex items-center gap-3">
+                            <span class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl">❓</span>
+                            <div>
+                                <h3 class="text-xl font-black text-slate-800">${title}</h3>
+                                <p class="text-xs text-slate-500 font-semibold">اختر الإجابة الصحيحة لكل سؤال لتكسب النجوم!</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 font-black text-xs">الجائزة: +${rewardStars} ⭐</span>
+                    </div>
+
+                    <div class="space-y-5">
+                        ${qHtml}
+                    </div>
+
+                    <div id="quiz-summary" class="mt-8 p-6 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-center hidden">
+                        <h4 id="quiz-score-text" class="text-xl font-black text-indigo-900 mb-2"></h4>
+                        <p id="quiz-msg-text" class="text-sm text-indigo-700 font-bold mb-4"></p>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <button onclick="openReportModal()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow">
+                                📤 أرسلي نتيجتكِ للمعلمة
+                            </button>
+                            <button onclick="openUnit('${state.activeUnitId}')" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow">
+                                العودة إلى قائمة الوحدة ←
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectQuizOption(qIndex, optIndex, correctIndex) {
+            if (currentQuizAnswers[qIndex] !== undefined) return;
+            currentQuizAnswers[qIndex] = optIndex;
+
+            const isCorrect = (optIndex === correctIndex);
+            const selectedBtn = document.getElementById(`q-${qIndex}-opt-${optIndex}`);
+            const correctBtn = document.getElementById(`q-${qIndex}-opt-${correctIndex}`);
+            const feedback = document.getElementById(`q-feedback-${qIndex}`);
+
+            if (isCorrect) {
+                selectedBtn.classList.remove('border-slate-200', 'bg-white');
+                selectedBtn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                document.getElementById(`q-${qIndex}-icon-${optIndex}`).innerText = '✅';
+                feedback.innerText = 'أحسنت! إجابة صحيحة وممتازة 🌟';
+                feedback.className = 'mt-3 text-xs sm:text-sm font-black text-emerald-600 block';
+            } else {
+                selectedBtn.classList.remove('border-slate-200', 'bg-white');
+                selectedBtn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-800');
+                document.getElementById(`q-${qIndex}-icon-${optIndex}`).innerText = '❌';
+                
+                correctBtn.classList.remove('border-slate-200', 'bg-white');
+                correctBtn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                document.getElementById(`q-${qIndex}-icon-${correctIndex}`).innerText = '✅';
+
+                feedback.innerText = 'حاول مرة أخرى في المرات القادمة! الإجابة الصحيحة موضحة باللون الأخضر 💡';
+                feedback.className = 'mt-3 text-xs sm:text-sm font-black text-rose-600 block';
+            }
+
+            const unit = curriculumData.find(u => u.id === state.activeUnitId);
+            let questions, completionId, reward;
+            if (state.currentView === 'lesson') {
+                const lesson = unit.lessons.find(l => l.id === state.activeLessonId);
+                questions = lesson.quiz;
+                completionId = lesson.id + '_quiz';
+                reward = 5;
+            } else {
+                questions = unit.unitExam;
+                completionId = unit.id + '_exam';
+                reward = 10;
+            }
+
+            if (Object.keys(currentQuizAnswers).length === questions.length) {
+                let score = 0;
+                questions.forEach((q, idx) => {
+                    if (currentQuizAnswers[idx] === q.correct) score++;
+                });
+
+                const summary = document.getElementById('quiz-summary');
+                summary.classList.remove('hidden');
+                document.getElementById('quiz-score-text').innerText = `نتيجتك: ${score} من ${questions.length} 🎉`;
+                
+                if (score === questions.length) {
+                    document.getElementById('quiz-msg-text').innerText = 'مذهل! لقد أجبت على جميع الأسئلة بشكل صحيح تماماً!';
+                    addStars(reward, completionId);
+                } else if (score >= Math.ceil(questions.length / 2)) {
+                    document.getElementById('quiz-msg-text').innerText = 'عمل رائع يا بطل! استمر في التعلم والإبداع.';
+                    addStars(Math.ceil(reward / 2), completionId);
+                } else {
+                    document.getElementById('quiz-msg-text').innerText = 'لا بأس يا صديقي، راجع الشرح ثم أعد المحاولة لتحصل على النجوم!';
+                }
+            }
+        }
+
+        function renderUnitExamView() {
+            const unit = curriculumData.find(u => u.id === state.activeUnitId);
+            return `
+                <div class="mb-6">
+                    <button onclick="openUnit('${unit.id}')" class="text-pink-600 hover:underline font-bold text-xs sm:text-sm mb-2 inline-flex items-center gap-1">
+                        → العودة إلى ${unit.number}: ${unit.title}
+                    </button>
+                    <div class="bg-gradient-to-r ${unit.color} rounded-3xl p-6 text-slate-900 shadow-sm border-2 ${unit.borderLight}">
+                        <span class="text-xs font-extrabold bg-white/80 px-3 py-1 rounded-full">التقييم الشامل</span>
+                        <h2 class="text-2xl sm:text-3xl font-black mt-2">🏆 تقويم ${unit.number}: ${unit.title}</h2>
+                    </div>
+                </div>
+                ${renderQuizSection(unit.unitExam, unit.id + '_exam', 'أسئلة تقويم الوحدة الشاملة', 10)}
+            `;
+        }
+
+        // ==========================================
+        // 8. الأنشطة التفاعلية الخاصة بكل درس
+        // ==========================================
+        function getInteractiveWorkspaceHTML(type) {
+            if (type === 'color_mixer') {
+                return `
+                <div class="text-center py-4">
+                    <div class="flex flex-wrap justify-center gap-4 mb-6">
+                        <button onclick="mixColorSelect('red')" class="px-6 py-4 rounded-2xl bg-red-600 text-white font-black shadow-lg hover:scale-105 transition">🔴 أحمر (أساسي)</button>
+                        <button onclick="mixColorSelect('yellow')" class="px-6 py-4 rounded-2xl bg-yellow-400 text-slate-900 font-black shadow-lg hover:scale-105 transition">🟡 أصفر (أساسي)</button>
+                        <button onclick="mixColorSelect('blue')" class="px-6 py-4 rounded-2xl bg-blue-600 text-white font-black shadow-lg hover:scale-105 transition">🔵 أزرق (أساسي)</button>
+                        <button onclick="mixColorSelect('white')" class="px-5 py-4 rounded-2xl bg-white border-2 border-slate-300 text-slate-800 font-black shadow hover:scale-105 transition">⚪ أبيض (تفتيح)</button>
+                        <button onclick="mixColorSelect('black')" class="px-5 py-4 rounded-2xl bg-slate-900 text-white font-black shadow hover:scale-105 transition">⚫ أسود (تغميق)</button>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-4 my-6">
+                        <div id="mix-slot-1" class="w-20 h-20 rounded-2xl border-4 border-dashed border-slate-300 bg-white flex items-center justify-center font-bold text-xs text-slate-400">اللون ١</div>
+                        <span class="text-3xl font-black text-slate-600">+</span>
+                        <div id="mix-slot-2" class="w-20 h-20 rounded-2xl border-4 border-dashed border-slate-300 bg-white flex items-center justify-center font-bold text-xs text-slate-400">اللون ٢</div>
+                        <span class="text-3xl font-black text-slate-600">=</span>
+                        <div id="mix-result" class="w-28 h-28 rounded-3xl border-4 border-slate-300 bg-white shadow-inner flex items-center justify-center font-black text-sm text-slate-500">النتيجة</div>
+                    </div>
+                    <p id="mix-explanation" class="font-black text-indigo-700 text-base mb-4">اضغط على لونين لدمجهما معاً!</p>
+                    <button onclick="resetMixer()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">🔄 إعادة التجربة</button>
+                </div>
+                `;
+            }
+
+            if (type === 'bubble_butterfly') {
+                return `
+                <div class="flex flex-col items-center">
+                    <div class="flex flex-wrap gap-2 mb-3 justify-center">
+                        <button onclick="setBrushColor('#ef4444')" class="w-9 h-9 rounded-full bg-red-500 border-2 border-white shadow"></button>
+                        <button onclick="setBrushColor('#eab308')" class="w-9 h-9 rounded-full bg-yellow-400 border-2 border-white shadow"></button>
+                        <button onclick="setBrushColor('#3b82f6')" class="w-9 h-9 rounded-full bg-blue-500 border-2 border-white shadow"></button>
+                        <button onclick="setBrushColor('#22c55e')" class="w-9 h-9 rounded-full bg-green-500 border-2 border-white shadow"></button>
+                        <button onclick="setBrushColor('#a855f7')" class="w-9 h-9 rounded-full bg-purple-500 border-2 border-white shadow"></button>
+                        <button onclick="foldButterflyCanvas()" class="px-4 py-1.5 rounded-xl bg-pink-600 text-white font-black text-xs shadow">🦋 اطوِ الورقة الآن!</button>
+                        <button onclick="clearDrawCanvas()" class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">🗑️ مسح</button>
+                    </div>
+                    <canvas id="art-canvas" class="bg-white rounded-2xl border-2 border-slate-300 shadow-inner w-full max-w-xl h-72 cursor-crosshair"></canvas>
+                    <p class="text-xs text-slate-500 mt-2 font-bold">ارسم نقاطاً في النصف الأيمن من الورقة ثم اضغط "اطوِ الورقة" لتطبع على النصف الأيسر!</p>
+                </div>
+                `;
+            }
+
+            if (type === 'cave_canvas' || type === 'school_draw') {
+                const bg = type === 'cave_canvas' ? '#d6c7b2' : '#ffffff';
+                return `
+                <div class="flex flex-col items-center">
+                    <div class="flex flex-wrap gap-2 mb-3 justify-center">
+                        <button onclick="setBrushColor('#7c2d12')" class="w-8 h-8 rounded-full bg-amber-900 border-2 border-white shadow" title="بني"></button>
+                        <button onclick="setBrushColor('#dc2626')" class="w-8 h-8 rounded-full bg-red-600 border-2 border-white shadow" title="أحمر"></button>
+                        <button onclick="setBrushColor('#facc15')" class="w-8 h-8 rounded-full bg-yellow-400 border-2 border-white shadow" title="أصفر"></button>
+                        <button onclick="setBrushColor('#2563eb')" class="w-8 h-8 rounded-full bg-blue-600 border-2 border-white shadow" title="أزرق"></button>
+                        <button onclick="setBrushColor('#16a34a')" class="w-8 h-8 rounded-full bg-green-600 border-2 border-white shadow" title="أخضر"></button>
+                        <button onclick="setBrushColor('#0f172a')" class="w-8 h-8 rounded-full bg-slate-900 border-2 border-white shadow" title="أسود"></button>
+                        <button onclick="clearDrawCanvas('${bg}')" class="px-3 py-1 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">🗑️ مسح اللوحة</button>
+                    </div>
+                    <canvas id="art-canvas" data-bg="${bg}" class="rounded-2xl border-2 border-slate-300 shadow-inner w-full max-w-xl h-72 cursor-crosshair" style="background:${bg}"></canvas>
+                </div>
+                `;
+            }
+
+            if (type === 'decor_builder' || type === 'circle_triangle_decor') {
+                return `
+                <div class="text-center">
+                    <div class="flex flex-wrap justify-center gap-2 mb-4">
+                        <button onclick="addDecorShape('🟥')" class="px-4 py-2 bg-white rounded-xl border shadow-sm font-bold hover:scale-105">🟥 مربع</button>
+                        <button onclick="addDecorShape('🟦')" class="px-4 py-2 bg-white rounded-xl border shadow-sm font-bold hover:scale-105">🟦 مستطيل</button>
+                        <button onclick="addDecorShape('🔴')" class="px-4 py-2 bg-white rounded-xl border shadow-sm font-bold hover:scale-105">🔴 دائرة</button>
+                        <button onclick="addDecorShape('🔺')" class="px-4 py-2 bg-white rounded-xl border shadow-sm font-bold hover:scale-105">🔺 مثلث</button>
+                        <button onclick="addDecorShape('🌼')" class="px-4 py-2 bg-white rounded-xl border shadow-sm font-bold hover:scale-105">🌼 وحدة نباتية</button>
+                        <button onclick="clearDecorGrid()" class="px-4 py-2 bg-rose-100 text-rose-700 rounded-xl font-bold text-xs">🗑️ تفريغ</button>
+                    </div>
+                    <div id="decor-board" class="min-h-[180px] bg-white rounded-2xl border-4 border-purple-300 p-4 flex flex-wrap items-center justify-center gap-3 text-4xl shadow-inner">
+                        <span class="text-sm text-slate-400 font-bold">اضغط على الأشكال أعلاه لتكوين لوحتك الزخرفية هنا!</span>
+                    </div>
+                </div>
+                `;
+            }
+
+            if (type === 'nature_stamp' || type === 'sponge_stamp') {
+                const stamps = type === 'nature_stamp' ? ['🍁', '🍃', '🖐️', '🌸', '🐾'] : ['🧽', '⭐', '❤️', '🔷', '🔺'];
+                return `
+                <div class="text-center">
+                    <div class="flex flex-wrap justify-center gap-2 mb-3">
+                        <span class="text-xs font-bold text-slate-600 self-center">اختر القالب:</span>
+                        ${stamps.map(s => `<button onclick="selectStamp('${s}')" class="text-2xl px-3 py-1.5 bg-white rounded-xl border-2 border-emerald-200 hover:border-emerald-500 shadow-sm">${s}</button>`).join('')}
+                    </div>
+                    <div id="stamp-pad" onclick="placeStampOnPad(event)" class="relative h-64 bg-white rounded-2xl border-2 border-emerald-300 shadow-inner overflow-hidden cursor-pointer flex items-center justify-center">
+                        <span id="stamp-hint" class="text-slate-400 text-sm font-bold pointer-events-none">انقر في أي مكان داخل الورقة لطباعة القالب!</span>
+                    </div>
+                    <button onclick="clearStampPad()" class="mt-3 px-4 py-1.5 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">🗑️ ورقة جديدة</button>
+                </div>
+                `;
+            }
+
+            if (type === 'clay_studio' || type === 'fossil_maker') {
+                return `
+                <div class="text-center py-2">
+                    <div class="flex flex-wrap justify-center gap-3 mb-4">
+                        <button onclick="imprintFossil('⭐', 'أحفورة نجمة البحر')" class="px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-bold text-sm">⭐ اطبع نجمة بحر</button>
+                        <button onclick="imprintFossil('🐚', 'أحفورة صدفة بحرية')" class="px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-bold text-sm">🐚 اطبع صدفة</button>
+                        <button onclick="imprintFossil('🌿', 'أحفورة ورقة نبات')" class="px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-bold text-sm">🌿 اطبع نبات</button>
+                        <button onclick="imprintFossil('🖐️', 'بصمة اليد في الطين')" class="px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-bold text-sm">🖐️ بصمة اليد</button>
+                    </div>
+                    <div id="clay-block" class="mx-auto w-64 h-48 rounded-[40px] bg-gradient-to-br from-amber-700 to-amber-900 shadow-2xl border-b-8 border-amber-950 flex flex-col items-center justify-center text-white transition-all duration-300">
+                        <span id="clay-imprint-icon" class="text-6xl opacity-40 drop-shadow-inner">🪨</span>
+                        <span id="clay-imprint-label" class="text-xs font-bold mt-2 text-amber-200">قطعة طين طرية جاهزة للتشكيل</span>
+                    </div>
+                </div>
+                `;
+            }
+
+            if (type === 'fish_designer') {
+                return `
+                <div class="text-center py-2">
+                    <p class="text-xs font-black text-slate-600 mb-2">١. اختاري لون السمكة المبهج:</p>
+                    <div class="flex flex-wrap justify-center gap-2 mb-4">
+                        <button onclick="updateFishDesign('#fb923c', null)" class="px-4 py-2 bg-orange-100 hover:bg-orange-200 text-orange-800 border border-orange-300 rounded-xl font-bold text-xs">🟠 برتقالي</button>
+                        <button onclick="updateFishDesign('#38bdf8', null)" class="px-4 py-2 bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-300 rounded-xl font-bold text-xs">🔵 سماوي</button>
+                        <button onclick="updateFishDesign('#f472b6', null)" class="px-4 py-2 bg-pink-100 hover:bg-pink-200 text-pink-800 border border-pink-300 rounded-xl font-bold text-xs">🌸 وردي</button>
+                        <button onclick="updateFishDesign('#facc15', null)" class="px-4 py-2 bg-yellow-100 hover:bg-yellow-200 text-yellow-800 border border-yellow-300 rounded-xl font-bold text-xs">🟡 أصفر</button>
+                    </div>
+
+                    <p class="text-xs font-black text-slate-600 mb-2">٢. اختاري نوع الخطوط لتزيين جسم السمكة:</p>
+                    <div class="flex flex-wrap justify-center gap-2 mb-4">
+                        <button onclick="updateFishDesign(null, 'straight')" class="px-4 py-2 bg-white hover:bg-indigo-50 text-indigo-800 border-2 border-indigo-200 rounded-xl font-black text-xs shadow-sm">||| خطوط مستقيمة</button>
+                        <button onclick="updateFishDesign(null, 'wavy')" class="px-4 py-2 bg-white hover:bg-emerald-50 text-emerald-800 border-2 border-emerald-200 rounded-xl font-black text-xs shadow-sm">~~~ خطوط متعرجة</button>
+                        <button onclick="updateFishDesign(null, 'zigzag')" class="px-4 py-2 bg-white hover:bg-amber-50 text-amber-800 border-2 border-amber-200 rounded-xl font-black text-xs shadow-sm">/\\/\\ خطوط منكسرة</button>
+                    </div>
+
+                    <div class="bg-gradient-to-b from-sky-100 via-cyan-100 to-blue-200 border-2 border-sky-300 rounded-3xl p-6 text-slate-800 relative overflow-hidden">
+                        <div class="flex justify-center">
+                            <svg id="fish-svg" viewBox="0 0 360 190" class="w-full max-w-sm h-44 animate-float drop-shadow">
+                                <!-- فقاعات ماء -->
+                                <circle cx="315" cy="50" r="6" fill="#ffffff" opacity="0.7" />
+                                <circle cx="330" cy="30" r="9" fill="#ffffff" opacity="0.6" />
+                                <circle cx="305" cy="25" r="4" fill="#ffffff" opacity="0.8" />
+                                <!-- ذيل السمكة -->
+                                <polygon id="fish-tail" points="95,95 25,40 42,95 25,150" fill="#fb923c" stroke="#1e293b" stroke-width="3" stroke-linejoin="round" />
+                                <!-- زعنفة علوية -->
+                                <path id="fish-fin-top" d="M 150,45 Q 185,10 220,45 Z" fill="#fde047" stroke="#1e293b" stroke-width="3" />
+                                <!-- زعنفة سفلية -->
+                                <path id="fish-fin-bottom" d="M 160,145 Q 185,175 215,145 Z" fill="#fde047" stroke="#1e293b" stroke-width="3" />
+                                <!-- جسم السمكة -->
+                                <ellipse id="fish-body" cx="195" cy="95" rx="105" ry="55" fill="#fb923c" stroke="#1e293b" stroke-width="3.5" />
+                                <!-- الخطوط المزخرفة على الجسم -->
+                                <g id="fish-stripes-layer"></g>
+                                <!-- خط الرأس والعين والفم -->
+                                <path d="M 250,48 Q 238,95 250,142" fill="none" stroke="#1e293b" stroke-width="3" />
+                                <circle cx="272" cy="82" r="9" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" />
+                                <circle cx="274" cy="82" r="4.5" fill="#0f172a" />
+                                <path d="M 294,104 Q 282,112 274,104" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <p id="fish-desc" class="font-black text-sm text-sky-900 mt-2">اختاري نوع الخطوط أعلاه لتشاهديها مرسومة على سمكتكِ!</p>
+                    </div>
+                </div>
+                `;
+            }
+
+            return '';
+        }
+
+        // ==========================================
+        // 9. دوال التفاعل للأنشطة العملية
+        // ==========================================
+        let selectedMixColors = [];
+        const colorNamesAr = { red: 'أحمر', yellow: 'أصفر', blue: 'أزرق', white: 'أبيض', black: 'أسود' };
+        const colorHex = { red: '#dc2626', yellow: '#facc15', blue: '#2563eb', white: '#ffffff', black: '#0f172a' };
+
+        function mixColorSelect(c) {
+            if (selectedMixColors.length >= 2) selectedMixColors = [];
+            selectedMixColors.push(c);
+
+            const s1 = document.getElementById('mix-slot-1');
+            const s2 = document.getElementById('mix-slot-2');
+            const res = document.getElementById('mix-result');
+            const exp = document.getElementById('mix-explanation');
+
+            if (selectedMixColors[0]) {
+                s1.style.backgroundColor = colorHex[selectedMixColors[0]];
+                s1.style.color = selectedMixColors[0] === 'white' || selectedMixColors[0] === 'yellow' ? '#000' : '#fff';
+                s1.innerText = colorNamesAr[selectedMixColors[0]];
+            }
+            if (selectedMixColors[1]) {
+                s2.style.backgroundColor = colorHex[selectedMixColors[1]];
+                s2.style.color = selectedMixColors[1] === 'white' || selectedMixColors[1] === 'yellow' ? '#000' : '#fff';
+                s2.innerText = colorNamesAr[selectedMixColors[1]];
+
+                const pair = [...selectedMixColors].sort().join('+');
+                let outColor = '#94a3b8', outName = 'لون ممزوج', text = '';
+
+                if (pair === 'red+yellow') { outColor = '#f97316'; outName = 'برتقالي'; text = 'أحمر + أصفر = برتقالي (لون ثانوي) 🧡'; }
+                else if (pair === 'blue+yellow') { outColor = '#16a34a'; outName = 'أخضر'; text = 'أزرق + أصفر = أخضر (لون ثانوي) 💚'; }
+                else if (pair === 'blue+red') { outColor = '#9333ea'; outName = 'بنفسجي'; text = 'أحمر + أزرق = بنفسجي (لون ثانوي) 💜'; }
+                else if (pair.includes('white')) { outColor = '#fbcfe8'; outName = 'لون فاتح'; text = 'إضافة اللون الأبيض تعطي لوناً فاتحاً ✨'; }
+                else if (pair.includes('black')) { outColor = '#334155'; outName = 'لون غامق'; text = 'إضافة اللون الأسود تعطي لوناً غامقاً 🌑'; }
+                else { outColor = colorHex[selectedMixColors[0]]; outName = colorNamesAr[selectedMixColors[0]]; text = 'نفس اللون الأساسي!'; }
+
+                res.style.backgroundColor = outColor;
+                res.style.color = (outName === 'لون فاتح') ? '#000' : '#fff';
+                res.innerText = outName;
+                exp.innerText = text;
+            }
+        }
+
+        function resetMixer() {
+            selectedMixColors = [];
+            ['mix-slot-1', 'mix-slot-2', 'mix-result'].forEach((id, i) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.style.backgroundColor = '#ffffff';
+                    el.style.color = '#94a3b8';
+                    el.innerText = i === 2 ? 'النتيجة' : `اللون ${i + 1}`;
+                }
+            });
+            const exp = document.getElementById('mix-explanation');
+            if (exp) exp.innerText = 'اضغط على لونين لدمجهما معاً!';
+        }
+
+        let canvasCtx = null, isDrawing = false, brushColor = '#ef4444';
+        function initInteractiveCanvasIfNeeded() {
+            const canvas = document.getElementById('art-canvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            canvasCtx = canvas.getContext('2d');
+            canvasCtx.lineCap = 'round';
+            canvasCtx.lineWidth = 8;
+
+            if (state.activeLessonId === 'u1_l1') {
+                canvasCtx.save();
+                canvasCtx.setLineDash([6, 6]);
+                canvasCtx.strokeStyle = '#cbd5e1';
+                canvasCtx.lineWidth = 2;
+                canvasCtx.beginPath();
+                canvasCtx.moveTo(canvas.width / 2, 0);
+                canvasCtx.lineTo(canvas.width / 2, canvas.height);
+                canvasCtx.stroke();
+                canvasCtx.restore();
+            }
+
+            const getPos = (e) => {
+                const r = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - r.left, y: clientY - r.top };
+            };
+
+            const start = (e) => { isDrawing = true; const p = getPos(e); canvasCtx.beginPath(); canvasCtx.moveTo(p.x, p.y); };
+            const move = (e) => {
+                if (!isDrawing) return;
+                e.preventDefault();
+                const p = getPos(e);
+                canvasCtx.strokeStyle = brushColor;
+                canvasCtx.lineTo(p.x, p.y);
+                canvasCtx.stroke();
+            };
+            const end = () => { isDrawing = false; };
+
+            canvas.addEventListener('mousedown', start);
+            canvas.addEventListener('mousemove', move);
+            window.addEventListener('mouseup', end);
+
+            canvas.addEventListener('touchstart', start, { passive: false });
+            canvas.addEventListener('touchmove', move, { passive: false });
+            window.addEventListener('touchend', end);
+        }
+
+        function setBrushColor(c) { brushColor = c; }
+        function clearDrawCanvas(bg = '#ffffff') {
+            const canvas = document.getElementById('art-canvas');
+            if (!canvas || !canvasCtx) return;
+            canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function foldButterflyCanvas() {
+            const canvas = document.getElementById('art-canvas');
+            if (!canvas || !canvasCtx) return;
+            const halfW = canvas.width / 2;
+            const rightData = canvasCtx.getImageData(halfW, 0, halfW, canvas.height);
+            
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = halfW;
+            tempCanvas.height = canvas.height;
+            tempCanvas.getContext('2d').putImageData(rightData, 0, 0);
+
+            canvasCtx.save();
+            canvasCtx.translate(halfW, 0);
+            canvasCtx.scale(-1, 1);
+            canvasCtx.drawImage(tempCanvas, 0, 0);
+            canvasCtx.restore();
+            showToast('رائع! انظر كيف تطابقت أجنحة الفراشة! 🦋', 'bg-pink-600');
+        }
+
+        function addDecorShape(emoji) {
+            const board = document.getElementById('decor-board');
+            if (board.querySelector('span.text-sm')) board.innerHTML = '';
+            const span = document.createElement('span');
+            span.className = 'animate-pop inline-block cursor-pointer hover:scale-125 transition';
+            span.innerText = emoji;
+            board.appendChild(span);
+        }
+        function clearDecorGrid() {
+            const board = document.getElementById('decor-board');
+            board.innerHTML = '<span class="text-sm text-slate-400 font-bold">اضغط على الأشكال أعلاه لتكوين لوحتك الزخرفية هنا!</span>';
+        }
+
+        let currentStamp = '🍁';
+        function selectStamp(s) { currentStamp = s; showToast(`تم اختيار القالب: ${s}`, 'bg-emerald-600'); }
+        function placeStampOnPad(e) {
+            const pad = document.getElementById('stamp-pad');
+            const hint = document.getElementById('stamp-hint');
+            if (hint) hint.remove();
+
+            const rect = pad.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const el = document.createElement('span');
+            el.innerText = currentStamp;
+            el.style.position = 'absolute';
+            el.style.left = (x - 20) + 'px';
+            el.style.top = (y - 20) + 'px';
+            el.style.fontSize = '38px';
+            el.style.transform = `rotate(${Math.floor(Math.random() * 40 - 20)}deg)`;
+            el.className = 'animate-pop pointer-events-none select-none';
+            pad.appendChild(el);
+        }
+        function clearStampPad() {
+            const pad = document.getElementById('stamp-pad');
+            pad.innerHTML = '<span id="stamp-hint" class="text-slate-400 text-sm font-bold pointer-events-none">انقر في أي مكان داخل الورقة لطباعة القالب!</span>';
+        }
+
+        function imprintFossil(icon, label) {
+            const block = document.getElementById('clay-block');
+            const ic = document.getElementById('clay-imprint-icon');
+            const lb = document.getElementById('clay-imprint-label');
+            block.style.transform = 'scale(0.95)';
+            setTimeout(() => { block.style.transform = 'scale(1)'; }, 150);
+            ic.innerText = icon;
+            ic.className = 'text-7xl opacity-90 animate-pop';
+            lb.innerText = `تم طبع: ${label} بنجاح!`;
+        }
+
+        let currentFishColor = '#fb923c';
+        let currentFishPattern = 'straight';
+
+        function updateFishDesign(color, pattern) {
+            if (color) currentFishColor = color;
+            if (pattern) currentFishPattern = pattern;
+
+            const body = document.getElementById('fish-body');
+            const tail = document.getElementById('fish-tail');
+            const stripesLayer = document.getElementById('fish-stripes-layer');
+            const desc = document.getElementById('fish-desc');
+            if (!body || !stripesLayer) return;
+
+            body.setAttribute('fill', currentFishColor);
+            if (tail) tail.setAttribute('fill', currentFishColor);
+
+            let stripesSvg = '';
+            let patternName = '';
+
+            if (currentFishPattern === 'straight') {
+                patternName = 'خطوط مستقيمة |||';
+                stripesSvg = `
+                    <line x1="135" y1="56" x2="135" y2="134" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+                    <line x1="165" y1="45" x2="165" y2="145" stroke="#1e293b" stroke-width="5" stroke-linecap="round" />
+                    <line x1="195" y1="42" x2="195" y2="148" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+                    <line x1="225" y1="46" x2="225" y2="144" stroke="#1e293b" stroke-width="5" stroke-linecap="round" />
+                `;
+            } else if (currentFishPattern === 'wavy') {
+                patternName = 'خطوط متعرجة ~~~';
+                stripesSvg = `
+                    <path d="M 135,56 Q 123,75 135,95 T 135,134" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+                    <path d="M 168,45 Q 156,70 168,95 T 168,145" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round" />
+                    <path d="M 200,43 Q 188,69 200,95 T 200,147" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+                    <path d="M 228,48 Q 218,71 228,95 T 228,142" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round" />
+                `;
+            } else if (currentFishPattern === 'zigzag') {
+                patternName = 'خطوط منكسرة /\\/\\';
+                stripesSvg = `
+                    <polyline points="135,56 123,75 138,95 123,115 135,134" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+                    <polyline points="168,45 155,70 172,95 155,120 168,145" fill="none" stroke="#1e293b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+                    <polyline points="200,43 187,69 204,95 187,121 200,147" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+                    <polyline points="228,48 218,71 232,95 218,119 228,142" fill="none" stroke="#1e293b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+                `;
+            }
+
+            stripesLayer.innerHTML = stripesSvg;
+            if (desc) {
+                desc.innerText = `رائع! تم تزيين السمكة بـ (${patternName}) بألوان زاهية 🎨🐠`;
+            }
+        }
+
+        // دالة حفظ عمل الطالبة وتنزيل صورة منه
+        function saveMyArtwork(lessonId, lessonTitle) {
+            const studentName = state.profile.student || 'فنانة مبدعة';
+            const canvas = document.getElementById('art-canvas');
+            const svgEl = document.getElementById('fish-svg');
+
+            const downloadDataUrl = (dataUrl) => {
+                const link = document.createElement('a');
+                link.download = `عمل_${studentName}_${lessonId}.png`;
+                link.href = dataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+
+            if (canvas) {
+                // حفظ لوحة الرسم مع خلفية بيضاء واسم الطالبة
+                const exportCanvas = document.createElement('canvas');
+                exportCanvas.width = canvas.width;
+                exportCanvas.height = canvas.height + 45;
+                const ctx = exportCanvas.getContext('2d');
+                ctx.fillStyle = canvas.style.background || '#ffffff';
+                ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+                ctx.drawImage(canvas, 0, 0);
+                ctx.fillStyle = '#fdf2f8';
+                ctx.fillRect(0, canvas.height, exportCanvas.width, 45);
+                ctx.fillStyle = '#be185d';
+                ctx.font = 'bold 16px Cairo, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`عمل الفنانة: ${studentName} • ${DEFAULT_SCHOOL}`, exportCanvas.width / 2, canvas.height + 28);
+                downloadDataUrl(exportCanvas.toDataURL('image/png'));
+            } else if (svgEl) {
+                // حفظ رسمة السمكة المخططة كصورة
+                const serializer = new XMLSerializer();
+                const svgStr = serializer.serializeToString(svgEl);
+                const img = new Image();
+                const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(svgBlob);
+                img.onload = function() {
+                    const exportCanvas = document.createElement('canvas');
+                    exportCanvas.width = 500;
+                    exportCanvas.height = 320;
+                    const ctx = exportCanvas.getContext('2d');
+                    ctx.fillStyle = '#e0f2fe';
+                    ctx.fillRect(0, 0, 500, 320);
+                    ctx.drawImage(img, 70, 20, 360, 220);
+                    ctx.fillStyle = '#0369a1';
+                    ctx.font = 'bold 18px Cairo, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`سمكتي المخططة • الفنانة: ${studentName}`, 250, 285);
+                    downloadDataUrl(exportCanvas.toDataURL('image/png'));
+                    URL.revokeObjectURL(url);
+                };
+                img.src = url;
+            }
+
+            // تسجيل إنجاز حفظ العمل ومنح نجمتين تحفيزيتين
+            addStars(2, lessonId + '_saved_work');
+            showToast(`تم حفظ عملكِ الفني الرائع وتنزيله على جهازكِ يا ${studentName}! 💾🎨`, 'bg-sky-600');
+        }
+
+        // تشغيل التطبيق عند التحميل
+        window.onload = function() {
+            render();
+            if (typeof window.initCloudStorage === 'function') {
+                window.initCloudStorage();
+            }
+        };
+    </script>
+</body>
+</html>
